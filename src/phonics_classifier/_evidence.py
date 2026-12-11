@@ -26,6 +26,14 @@ class SyllabificationMethod(str, Enum):
     HEURISTIC = "heuristic"
 
 
+class PhonemeKind(str, Enum):
+    """Provider-declared broad role for a phoneme, independent of phoneset."""
+
+    CONSONANT = "consonant"
+    VOWEL = "vowel"
+    OTHER = "other"
+
+
 @dataclass(frozen=True, slots=True)
 class Syllabification:
     """Syllable boundaries over a pronunciation's ordered phonemes."""
@@ -56,6 +64,7 @@ class Pronunciation:
     variant_id: str
     source: str
     syllabification: Syllabification | None = None
+    phoneme_kinds: tuple[PhonemeKind, ...] | None = None
 
     def __post_init__(self) -> None:
         if not self.word:
@@ -64,6 +73,12 @@ class Pronunciation:
             raise ValueError("Pronunciation must contain non-empty phoneme labels")
         if not self.profile.strip() or not self.variant_id.strip() or not self.source.strip():
             raise ValueError("Pronunciation profile, variant_id, and source are required")
+        if self.phoneme_kinds is not None and len(self.phoneme_kinds) != len(self.phonemes):
+            raise ValueError("Phoneme kinds must have one entry per phoneme")
+        if self.phoneme_kinds is not None and any(
+            not isinstance(kind, PhonemeKind) for kind in self.phoneme_kinds
+        ):
+            raise ValueError("Phoneme kinds must use the PhonemeKind enum")
         if self.syllabification and self.syllabification.syllables[-1].end != len(self.phonemes):
             raise ValueError("Syllabification must cover all pronunciation phonemes")
 
@@ -80,12 +95,13 @@ class AlignmentLink:
     grapheme_span: Span
     phoneme_span: PhonemeSpan | None
     rationale: str
+    source: str
 
     def __post_init__(self) -> None:
         if self.grapheme_span.start == self.grapheme_span.end:
             raise ValueError("Alignment grapheme spans must not be empty")
-        if not self.rationale.strip():
-            raise ValueError("Alignment rationale must not be empty")
+        if not self.rationale.strip() or not self.source.strip():
+            raise ValueError("Alignment rationale and source must not be empty")
 
 
 @dataclass(frozen=True, slots=True)
@@ -114,7 +130,12 @@ class LexicalEntry:
 
 @dataclass(frozen=True, slots=True)
 class InflectionCandidate:
-    """Lexically validated inflection analysis with original spelling spans."""
+    """Validated inflection with original spans and grammatical function.
+
+    `suffix` is the surface suffix text covered by `suffix_span`. `base` is
+    the lexical base and may differ from the surface text in `base_span` when
+    an orthographic alternation applies (for example, dropping final e).
+    """
 
     word: str
     base: str

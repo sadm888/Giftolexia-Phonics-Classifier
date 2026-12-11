@@ -12,9 +12,12 @@ persistence and student identity.
 
 ## Project status
 
-The package scaffold, public result model, input normalization, and spelling
-candidate scanner are in place. The analysis functions, pronunciation
-providers/alignment, and category detectors are not implemented yet. See
+The package scaffold, public result model, input normalization, spelling
+candidate scanner, internal evidence/provider contracts, generic rule-based
+alignment search, one-word evidence collection, and evidence-backed
+consonant-digraph, inflection, closed-compound, and vowel-team detectors are in place. The public analysis functions,
+concrete pronunciation providers/rule inventory, category status mapping,
+and the other category detectors are not implemented yet. See
 [`ideation/PROGRESS.md`](ideation/PROGRESS.md) for the current phase and next
 steps, and [`ideation/AGENT-GUIDE.md`](ideation/AGENT-GUIDE.md) for the ordered
 development workflow.

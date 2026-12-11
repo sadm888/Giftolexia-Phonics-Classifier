@@ -41,6 +41,11 @@ The documents propose phoneme-aware analysis, a pronunciation lexicon, lexical r
 16. [15-linguistic-decisions.md](15-linguistic-decisions.md) — Phase 3 defaults for phoneme shape, pronunciation, syllables, diphthongs, variation, and evidence.
 17. [16-algorithm-resource-decisions.md](16-algorithm-resource-decisions.md) — Phase 4 evaluated algorithms/resources, decisions, trade-offs, and primary links.
 18. [17-evidence-provider-contracts.md](17-evidence-provider-contracts.md) — internal pronunciation, alignment, syllable, lexical, morphology, and compound evidence contracts.
+19. [18-alignment-algorithm.md](18-alignment-algorithm.md) — explicit-rule alignment algorithm, inputs, ambiguity behavior, and limits.
+20. [19-consonant-digraph-detector.md](19-consonant-digraph-detector.md) — first detector contract, one-phoneme alignment rule, and unresolved status boundary.
+21. [20-inflection-detector.md](20-inflection-detector.md) — morphology-backed inflection findings, span checks, and false-positive limits.
+22. [21-compound-detector.md](21-compound-detector.md) — provider-attested closed compound findings and component-span validation.
+23. [22-vowel-team-detector.md](22-vowel-team-detector.md) — vowel-team alignment rule and provider-supplied phoneme-kind requirement.
 
 For a fresh Codex session, start with the repository-level [`../AGENTS.md`](../AGENTS.md), then read [PROGRESS.md](PROGRESS.md).
 
