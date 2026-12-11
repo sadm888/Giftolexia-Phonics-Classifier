@@ -1,0 +1,46 @@
+# Phonics Classifier: Ideation Pack
+
+This folder turns the internship chat and two research documents into a working set of planning documents for a reusable Python package component that will be attached to and imported by the Reading App. It is developed separately for reuse, but is not a standalone application or service.
+
+## What is established
+
+These are requirements stated in the internship conversation:
+
+- Build a reusable Python package in a fresh repository, developed separately so it can be attached to and imported by the Reading App.
+- The main Reading App can import and call the module directly. Do not build a separate API, UI, or database for the classifier.
+- Process expected words for one student's assessment at a time.
+- Handle the 16 requested phonics categories and return every applicable category.
+- Include closed compounds such as `sunflower` and `football`.
+- The app handles spacing discrepancies during passage comparison; the classifier receives words after an actual reading error has been identified.
+- Consider pronunciation variation relevant to Indian English.
+
+## What remains a design proposal
+
+The documents propose phoneme-aware analysis, a pronunciation lexicon, lexical resources for morphology and compounds, exact spans, explicit evidence, and uncertainty. They mention tries, Aho-Corasick, FSTs, and several extra phonics concepts as options or future work. These are not yet implementation decisions. See [05-implementation-options.md](05-implementation-options.md).
+
+## Documents
+
+**For a new agent:** start with [AGENT-GUIDE.md](AGENT-GUIDE.md) for the ordered what/when/where workflow, then [PROGRESS.md](PROGRESS.md) for the current phase and next action.
+
+0. [PROGRESS.md](PROGRESS.md) — current status, completed work, and next actions for continuing the project.
+1. [01-product-scope.md](01-product-scope.md) — user, inputs, outputs, scope boundaries.
+2. [02-domain-model.md](02-domain-model.md) — evidence types, granularity, and multi-label model.
+3. [03-category-rules.md](03-category-rules.md) — operational notes for all 16 categories.
+4. [04-overlap-and-uncertainty.md](04-overlap-and-uncertainty.md) — overlap, precedence, confidence, and ambiguity.
+5. [05-implementation-options.md](05-implementation-options.md) — candidate architecture, resources, and staged choices.
+6. [06-assessment-data-flow.md](06-assessment-data-flow.md) — integration boundary and per-assessment processing.
+7. [07-evaluation-plan.md](07-evaluation-plan.md) — annotation, coverage, and quality measures.
+8. [08-open-questions.md](08-open-questions.md) — decisions to settle before or during implementation.
+9. [09-algorithm-study.md](09-algorithm-study.md) — what candidate algorithms accomplish and their limits.
+10. [10-work-breakdown.md](10-work-breakdown.md) — staged work checklist from the chat and source documents.
+11. [11-source-coverage-checklist.md](11-source-coverage-checklist.md) — audit of chat requirements, research proposals, references, and outstanding traceability.
+12. [12-full-rule-notes.md](12-full-rule-notes.md) — expanded examples, proposed conditions, and exceptions from the rule document.
+13. [13-module-workflow.md](13-module-workflow.md) — end-to-end module architecture, contracts, category routing, and source-to-work traceability.
+14. [AGENT-GUIDE.md](AGENT-GUIDE.md) — required navigation guide for future agents.
+15. [14-public-contract.md](14-public-contract.md) — public Python input/output contract and result types.
+
+For a fresh Codex session, start with the repository-level [`../AGENTS.md`](../AGENTS.md), then read [PROGRESS.md](PROGRESS.md).
+
+## Working principle
+
+The classifier should report evidence it can support. A spelling match alone should not be presented as proof of a sound, syllable boundary, or morphological function. Where pronunciation or lexical evidence is missing or conflicting, retain the supported spelling result and mark dependent conclusions as uncertain or unavailable.
