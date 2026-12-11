@@ -38,6 +38,9 @@ The documents propose phoneme-aware analysis, a pronunciation lexicon, lexical r
 13. [13-module-workflow.md](13-module-workflow.md) — end-to-end module architecture, contracts, category routing, and source-to-work traceability.
 14. [AGENT-GUIDE.md](AGENT-GUIDE.md) — required navigation guide for future agents.
 15. [14-public-contract.md](14-public-contract.md) — public Python input/output contract and result types.
+16. [15-linguistic-decisions.md](15-linguistic-decisions.md) — Phase 3 defaults for phoneme shape, pronunciation, syllables, diphthongs, variation, and evidence.
+17. [16-algorithm-resource-decisions.md](16-algorithm-resource-decisions.md) — Phase 4 evaluated algorithms/resources, decisions, trade-offs, and primary links.
+18. [17-evidence-provider-contracts.md](17-evidence-provider-contracts.md) — internal pronunciation, alignment, syllable, lexical, morphology, and compound evidence contracts.
 
 For a fresh Codex session, start with the repository-level [`../AGENTS.md`](../AGENTS.md), then read [PROGRESS.md](PROGRESS.md).
 
