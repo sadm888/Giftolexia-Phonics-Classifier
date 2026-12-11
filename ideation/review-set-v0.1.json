@@ -1,0 +1,578 @@
+{
+  "schema_version": "0.1",
+  "dataset_state": "draft_source_annotations",
+  "policy": "These source-derived expectations are a review queue, not verified gold labels. A reviewer must select a documented pronunciation profile and confirm phone/syllable boundaries, spans, status, and source before scoring. Do not report accuracy from this file until annotation is reviewed.",
+  "cases": [
+    {
+      "id": "DEV-001",
+      "split": "development",
+      "word": "cat",
+      "case_type": "positive",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [
+        {"category": "cvc", "span_text": "cat"},
+        {"category": "closed_syllable", "span_text": "cat", "syllable_index": 0}
+      ],
+      "required_evidence": ["pronunciation", "phoneme_kinds", "syllabification", "alignment"],
+      "review_state": "pending_phonetic_annotation",
+      "note": "Baseline one-syllable CVC and closed case."
+    },
+    {
+      "id": "DEV-002",
+      "split": "development",
+      "word": "ship",
+      "case_type": "overlap",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [
+        {"category": "cvc", "span_text": "ship"},
+        {"category": "consonant_digraph", "span_text": "sh"},
+        {"category": "closed_syllable", "span_text": "ship", "syllable_index": 0}
+      ],
+      "required_evidence": ["pronunciation", "phoneme_kinds", "syllabification", "alignment"],
+      "review_state": "pending_phonetic_annotation",
+      "note": "Four letters map to three phonemes; all three labels should coexist."
+    },
+    {
+      "id": "DEV-003",
+      "split": "development",
+      "word": "hand",
+      "case_type": "positive",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [
+        {"category": "cvcc", "span_text": "hand"},
+        {"category": "closed_syllable", "span_text": "hand", "syllable_index": 0}
+      ],
+      "required_evidence": ["pronunciation", "phoneme_kinds", "syllabification", "alignment"],
+      "review_state": "pending_phonetic_annotation",
+      "note": "Count the final independently pronounced consonants."
+    },
+    {
+      "id": "DEV-004",
+      "split": "development",
+      "word": "jump",
+      "case_type": "overlap",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [
+        {"category": "cvcc", "span_text": "jump"},
+        {"category": "consonant_blend", "span_text": "mp"},
+        {"category": "closed_syllable", "span_text": "jump", "syllable_index": 0}
+      ],
+      "required_evidence": ["pronunciation", "phoneme_kinds", "syllabification", "alignment"],
+      "review_state": "pending_phonetic_annotation",
+      "note": "Check blend and CVCC overlap against the selected pronunciation."
+    },
+    {
+      "id": "DEV-005",
+      "split": "development",
+      "word": "stop",
+      "case_type": "positive",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [{"category": "consonant_blend", "span_text": "st"}],
+      "required_evidence": ["pronunciation", "phoneme_kinds", "syllabification", "alignment"],
+      "review_state": "pending_phonetic_annotation",
+      "note": "Initial blend example."
+    },
+    {
+      "id": "DEV-006",
+      "split": "development",
+      "word": "black",
+      "case_type": "overlap",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [
+        {"category": "consonant_blend", "span_text": "bl"},
+        {"category": "closed_syllable", "span_text": "black", "syllable_index": 0}
+      ],
+      "required_evidence": ["pronunciation", "phoneme_kinds", "syllabification", "alignment"],
+      "review_state": "pending_phonetic_annotation",
+      "note": "Do not let a segment label suppress the syllable label."
+    },
+    {
+      "id": "DEV-007",
+      "split": "development",
+      "word": "chair",
+      "case_type": "positive",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [{"category": "consonant_digraph", "span_text": "ch"}],
+      "required_evidence": ["pronunciation", "alignment"],
+      "review_state": "pending_phonetic_annotation",
+      "note": "The common /tʃ/ realization is an expectation to confirm under the selected profile."
+    },
+    {
+      "id": "DEV-008",
+      "split": "development",
+      "word": "school",
+      "case_type": "negative_edge",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [],
+      "negative_checks": [
+        {"category": "consonant_digraph", "span_text": "ch", "expected_status": "not_found"}
+      ],
+      "required_evidence": ["complete_pronunciation", "alignment"],
+      "review_state": "pending_phonetic_annotation",
+      "note": "A spelling candidate does not establish the common /tʃ/ digraph sound."
+    },
+    {
+      "id": "DEV-009",
+      "split": "development",
+      "word": "chef",
+      "case_type": "variant_edge",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [{"category": "consonant_digraph", "span_text": "ch"}],
+      "required_evidence": ["pronunciation_profile", "alignment"],
+      "review_state": "pending_profile_review",
+      "note": "Check the /ʃ/ realization and keep the selected profile explicit."
+    },
+    {
+      "id": "DEV-010",
+      "split": "development",
+      "word": "rain",
+      "case_type": "positive",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [{"category": "vowel_team", "span_text": "ai"}],
+      "required_evidence": ["pronunciation", "phoneme_kinds", "alignment"],
+      "review_state": "pending_phonetic_annotation",
+      "note": "Validate that the adjacent vowel spelling functions as one vowel unit."
+    },
+    {
+      "id": "DEV-011",
+      "split": "development",
+      "word": "head",
+      "case_type": "variable_grapheme",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [{"category": "vowel_team", "span_text": "ea"}],
+      "required_evidence": ["pronunciation", "phoneme_kinds", "alignment"],
+      "review_state": "pending_phonetic_annotation",
+      "note": "Contrast with another `ea` pronunciation, such as `beach`, after profile selection."
+    },
+    {
+      "id": "DEV-012",
+      "split": "development",
+      "word": "cake",
+      "case_type": "overlap",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [
+        {"category": "silent_e", "span_text": "e"},
+        {"category": "silent_letter", "span_text": "e"},
+        {"category": "closed_syllable", "span_text": "cak", "syllable_index": 0}
+      ],
+      "required_evidence": ["pronunciation", "phoneme_kinds", "syllabification", "alignment", "silent_e_relation_provider"],
+      "review_state": "pending_phonetic_annotation",
+      "note": "Silent-e and silent-letter labels may coexist; syllable closure comes from the final /k/."
+    },
+    {
+      "id": "DEV-013",
+      "split": "development",
+      "word": "have",
+      "case_type": "silent_e_exception",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [
+        {"category": "silent_letter", "span_text": "e"},
+        {"category": "silent_e", "span_text": "e", "note": "non-long exception subtype"}
+      ],
+      "required_evidence": ["pronunciation", "alignment", "silent_e_relation_provider"],
+      "review_state": "pending_profile_review",
+      "note": "Final e is silent but should not be generalized as a long-vowel VCe pattern."
+    },
+    {
+      "id": "DEV-014",
+      "split": "development",
+      "word": "car",
+      "case_type": "pronunciation_dependent_positive",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [{"category": "r_controlled_vowel", "span_text": "ar", "syllable_index": 0}],
+      "required_evidence": ["declared_rhoticity_profile", "pronunciation", "syllabification", "alignment", "r_controlled_provider"],
+      "review_state": "pending_profile_review",
+      "note": "Annotate rhotic and non-rhotic profiles separately; do not infer a student's accent."
+    },
+    {
+      "id": "DEV-015",
+      "split": "development",
+      "word": "bird",
+      "case_type": "pronunciation_dependent_positive",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [{"category": "r_controlled_vowel", "span_text": "ir", "syllable_index": 0}],
+      "required_evidence": ["declared_pronunciation_profile", "pronunciation", "syllabification", "alignment", "r_controlled_provider"],
+      "review_state": "pending_profile_review",
+      "note": "Common instructional r-controlled example; confirm its pronunciation evidence."
+    },
+    {
+      "id": "DEV-016",
+      "split": "development",
+      "word": "near",
+      "case_type": "complex_r_pattern",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [{"category": "r_controlled_vowel", "span_text": "ear", "syllable_index": 0, "subtype": "extended_or_complex"}],
+      "required_evidence": ["declared_pronunciation_profile", "pronunciation", "syllabification", "alignment", "r_controlled_provider"],
+      "review_state": "pending_profile_review",
+      "note": "Keep complex `ear` behavior distinct from the basic ar/er/ir/or/ur group."
+    },
+    {
+      "id": "DEV-017",
+      "split": "development",
+      "word": "coin",
+      "case_type": "pronunciation_dependent_positive",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [{"category": "diphthong", "span_text": "oi", "syllable_index": 0}],
+      "required_evidence": ["pronunciation", "syllabification", "alignment", "documented_diphthong_convention", "diphthong_provider"],
+      "review_state": "pending_profile_review",
+      "note": "Provider convention must state which glides qualify."
+    },
+    {
+      "id": "DEV-018",
+      "split": "development",
+      "word": "cow",
+      "case_type": "pronunciation_dependent_positive",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [{"category": "diphthong", "span_text": "ow", "syllable_index": 0}],
+      "required_evidence": ["pronunciation", "syllabification", "alignment", "documented_diphthong_convention", "diphthong_provider"],
+      "review_state": "pending_profile_review",
+      "note": "Contrast against `snow`; the spelling alone cannot classify the vowel."
+    },
+    {
+      "id": "DEV-019",
+      "split": "development",
+      "word": "snow",
+      "case_type": "negative_edge",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [],
+      "negative_checks": [{"category": "diphthong", "span_text": "ow", "expected_status": "not_found", "note": "for the /aʊ/ convention"}],
+      "required_evidence": ["pronunciation", "syllabification", "documented_diphthong_convention", "diphthong_provider"],
+      "review_state": "pending_profile_review",
+      "note": "The common `ow` spelling has a different sound here than in `cow`."
+    },
+    {
+      "id": "DEV-020",
+      "split": "development",
+      "word": "soup",
+      "case_type": "negative_edge",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [],
+      "negative_checks": [{"category": "diphthong", "span_text": "ou", "expected_status": "not_found", "note": "for the /aʊ/ convention"}],
+      "required_evidence": ["pronunciation", "syllabification", "documented_diphthong_convention", "diphthong_provider"],
+      "review_state": "pending_profile_review",
+      "note": "The common `ou` spelling does not guarantee the cited diphthong."
+    },
+    {
+      "id": "DEV-021",
+      "split": "development",
+      "word": "night",
+      "case_type": "overlap",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [
+        {"category": "vowel_team", "span_text": "igh"},
+        {"category": "silent_letter", "span_text": "g"},
+        {"category": "silent_letter", "span_text": "h"}
+      ],
+      "required_evidence": ["pronunciation", "alignment", "phoneme_kinds"],
+      "review_state": "pending_phonetic_annotation",
+      "note": "Overlapping `igh`/`gh` spelling candidates must resolve without calling pronounced digraph letters silent."
+    },
+    {
+      "id": "DEV-022",
+      "split": "development",
+      "word": "knife",
+      "case_type": "positive",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [{"category": "silent_letter", "span_text": "k"}],
+      "required_evidence": ["pronunciation", "alignment"],
+      "review_state": "pending_phonetic_annotation",
+      "note": "Initial silent k example."
+    },
+    {
+      "id": "DEV-023",
+      "split": "development",
+      "word": "laugh",
+      "case_type": "negative_edge",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [],
+      "negative_checks": [{"category": "silent_letter", "span_text": "gh", "expected_status": "not_found"}],
+      "required_evidence": ["pronunciation", "alignment"],
+      "review_state": "pending_phonetic_annotation",
+      "note": "In the cited pronunciation gh contributes /f/."
+    },
+    {
+      "id": "DEV-024",
+      "split": "development",
+      "word": "rabbit",
+      "case_type": "overlap",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [
+        {"category": "multisyllabic_word", "span_text": null, "syllable_count": 2},
+        {"category": "closed_syllable", "span_text": "rab", "syllable_index": 0},
+        {"category": "closed_syllable", "span_text": "bit", "syllable_index": 1}
+      ],
+      "required_evidence": ["pronunciation", "phoneme_kinds", "syllabification", "alignment"],
+      "review_state": "pending_phonetic_annotation",
+      "note": "Check geminate spelling and the syllable boundary against the chosen syllabifier."
+    },
+    {
+      "id": "DEV-025",
+      "split": "development",
+      "word": "baby",
+      "case_type": "overlap",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [
+        {"category": "multisyllabic_word", "span_text": null, "syllable_count": 2},
+        {"category": "open_syllable", "span_text": "ba", "syllable_index": 0},
+        {"category": "open_syllable", "span_text": "by", "syllable_index": 1}
+      ],
+      "required_evidence": ["pronunciation", "phoneme_kinds", "syllabification", "alignment"],
+      "review_state": "pending_phonetic_annotation",
+      "note": "Review y as a vowel phone and both open syllables."
+    },
+    {
+      "id": "DEV-026",
+      "split": "development",
+      "word": "table",
+      "case_type": "overlap",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [
+        {"category": "multisyllabic_word", "span_text": null, "syllable_count": 2},
+        {"category": "consonant_le_syllable", "span_text": "ble", "syllable_index": 1}
+      ],
+      "required_evidence": ["pronunciation", "phoneme_kinds", "phoneme_features.lateral", "syllabification", "alignment"],
+      "review_state": "pending_phonetic_annotation",
+      "note": "Final l must have provider-declared lateral feature; final e needs explicit null alignment."
+    },
+    {
+      "id": "DEV-027",
+      "split": "development",
+      "word": "apple",
+      "case_type": "consonant_le_edge",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [{"category": "consonant_le_syllable", "span_text": "ple", "syllable_index": 1}],
+      "required_evidence": ["pronunciation", "phoneme_kinds", "phoneme_features.lateral", "syllabification", "alignment"],
+      "review_state": "pending_phonetic_annotation",
+      "note": "Check doubled p alignment across syllable boundary."
+    },
+    {
+      "id": "DEV-028",
+      "split": "development",
+      "word": "jumped",
+      "case_type": "overlap",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [
+        {"category": "inflectional_ending", "span_text": "ed"},
+        {"category": "closed_syllable", "span_text": "jumped", "syllable_index": 0}
+      ],
+      "required_evidence": ["morphology", "pronunciation", "phoneme_kinds", "syllabification", "alignment"],
+      "review_state": "pending_morphology_and_phonetic_annotation",
+      "note": "Confirm that the suffix does not automatically imply a new syllable."
+    },
+    {
+      "id": "DEV-029",
+      "split": "development",
+      "word": "running",
+      "case_type": "positive",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [{"category": "inflectional_ending", "span_text": "ing"}],
+      "required_evidence": ["morphology"],
+      "review_state": "pending_morphology_annotation",
+      "note": "Morphology provider must validate base and grammatical function."
+    },
+    {
+      "id": "DEV-030",
+      "split": "development",
+      "word": "king",
+      "case_type": "negative_edge",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [],
+      "negative_checks": [{"category": "inflectional_ending", "span_text": "ing", "expected_status": "not_found"}],
+      "required_evidence": ["morphology_provider_completed"],
+      "review_state": "pending_morphology_annotation",
+      "note": "Root substring `ing` is not sufficient morphology evidence."
+    },
+    {
+      "id": "DEV-031",
+      "split": "development",
+      "word": "news",
+      "case_type": "negative_edge",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [],
+      "negative_checks": [{"category": "inflectional_ending", "span_text": "s", "expected_status": "not_found"}],
+      "required_evidence": ["morphology_provider_completed"],
+      "review_state": "pending_morphology_annotation",
+      "note": "The final s is not a regular plural ending in the cited lexical use."
+    },
+    {
+      "id": "DEV-032",
+      "split": "development",
+      "word": "sunflower",
+      "case_type": "overlap",
+      "source": "Internship chat; Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [{"category": "compound_word", "span_text": "sunflower", "components": ["sun", "flower"]}],
+      "required_evidence": ["compound_lexical_provider"],
+      "review_state": "pending_lexical_annotation",
+      "note": "The explicit internship example; continue analyzing its phonics patterns independently."
+    },
+    {
+      "id": "DEV-033",
+      "split": "development",
+      "word": "butterfly",
+      "case_type": "compound_edge",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [{"category": "compound_word", "span_text": "butterfly", "components": ["butter", "fly"]}],
+      "required_evidence": ["compound_lexical_provider"],
+      "review_state": "pending_lexical_annotation",
+      "note": "A valid split alone is insufficient; attest that it is an established lexical compound."
+    },
+    {
+      "id": "DEV-034",
+      "split": "development",
+      "word": "said",
+      "case_type": "irregular_positive",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [{"category": "irregular_word", "span_text": "ai", "rule_inventory_id": "to_be_selected"}],
+      "required_evidence": ["lexical_entry", "pronunciation", "alignment", "named_regular_correspondence_inventory", "irregularity_provider"],
+      "review_state": "pending_provider_and_profile_review",
+      "note": "The span and exception status depend on the selected pronunciation and regular rule inventory."
+    },
+    {
+      "id": "DEV-035",
+      "split": "development",
+      "word": "one",
+      "case_type": "irregular_positive",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [{"category": "irregular_word", "span_text": "o", "rule_inventory_id": "to_be_selected"}],
+      "required_evidence": ["lexical_entry", "pronunciation", "alignment", "named_regular_correspondence_inventory", "irregularity_provider"],
+      "review_state": "pending_provider_and_profile_review",
+      "note": "Localize exceptional correspondences only after defining regular correspondence scope."
+    },
+    {
+      "id": "DEV-036",
+      "split": "development",
+      "word": "blorf",
+      "case_type": "unknown_word_negative_for_irregularity",
+      "source": "Evaluation design case; not a source-document label",
+      "expected_findings": [],
+      "expected_statuses": {"irregular_word": "unavailable"},
+      "required_evidence": ["lexical_entry_missing"],
+      "review_state": "pending_resource_review",
+      "note": "An invented/unlisted spelling must not become irregular merely because lexicon evidence is missing."
+    },
+    {
+      "id": "DEV-037",
+      "split": "development",
+      "word": "car",
+      "case_type": "missing_pronunciation_coverage",
+      "source": "Evaluation design case based on ideation/15-linguistic-decisions.md",
+      "expected_findings": [],
+      "expected_statuses": {"r_controlled_vowel": "unavailable", "diphthong": "unavailable", "irregular_word": "unavailable"},
+      "required_evidence": ["pronunciation_provider_unconfigured"],
+      "review_state": "ready_for_status_review",
+      "note": "Checks that missing providers never produce not_found for sound-dependent categories."
+    },
+    {
+      "id": "DEV-038",
+      "split": "development",
+      "word": "catdog",
+      "case_type": "plausible_false_compound",
+      "source": "Evaluation design case; not a source-document label",
+      "expected_findings": [],
+      "negative_checks": [{"category": "compound_word", "span_text": "catdog", "expected_status": "not_found"}],
+      "required_evidence": ["compound_provider_completed", "lexical_or_compound_validation"],
+      "review_state": "pending_lexical_annotation",
+      "note": "Two recognizable component strings do not alone establish a closed compound."
+    },
+    {
+      "id": "DEV-039",
+      "split": "development",
+      "word": "spring",
+      "case_type": "negative_edge",
+      "source": "Document 2; ideation/12-full-rule-notes.md",
+      "expected_findings": [],
+      "negative_checks": [{"category": "inflectional_ending", "span_text": "ing", "expected_status": "not_found"}],
+      "required_evidence": ["morphology_provider_completed"],
+      "review_state": "pending_morphology_annotation",
+      "note": "The spelling contains `ing` inside the base word; it is not automatically a suffix."
+    },
+    {
+      "id": "HOLD-001",
+      "split": "held_out_candidate",
+      "word": "shelf",
+      "case_type": "blind_annotation_pending",
+      "source": "New candidate, not used in the source-derived development examples",
+      "expected_findings": null,
+      "required_evidence": ["reviewer_selects_profile", "annotate_phones", "annotate_syllables", "annotate_spans"],
+      "review_state": "do_not_use_for_rule_tuning",
+      "note": "Freeze labels after independent annotation; hold out for review."
+    },
+    {
+      "id": "HOLD-002",
+      "split": "held_out_candidate",
+      "word": "cube",
+      "case_type": "blind_annotation_pending",
+      "source": "New candidate, not used in the source-derived development examples",
+      "expected_findings": null,
+      "required_evidence": ["reviewer_selects_profile", "annotate_phones", "annotate_syllables", "annotate_spans"],
+      "review_state": "do_not_use_for_rule_tuning",
+      "note": "Do not derive expected labels from the implementation during blind annotation."
+    },
+    {
+      "id": "HOLD-003",
+      "split": "held_out_candidate",
+      "word": "brown",
+      "case_type": "blind_annotation_pending",
+      "source": "New candidate, not used in the source-derived development examples",
+      "expected_findings": null,
+      "required_evidence": ["reviewer_selects_profile", "annotate_phones", "annotate_syllables", "annotate_spans"],
+      "review_state": "do_not_use_for_rule_tuning",
+      "note": "Useful review candidate for a consonant blend and a variable vowel pronunciation."
+    },
+    {
+      "id": "HOLD-004",
+      "split": "held_out_candidate",
+      "word": "sailor",
+      "case_type": "blind_annotation_pending",
+      "source": "New candidate, not used in the source-derived development examples",
+      "expected_findings": null,
+      "required_evidence": ["reviewer_selects_profile", "annotate_phones", "annotate_syllables", "annotate_spans"],
+      "review_state": "do_not_use_for_rule_tuning",
+      "note": "Useful candidate for syllabification and vowel-r review under named profiles."
+    },
+    {
+      "id": "HOLD-005",
+      "split": "held_out_candidate",
+      "word": "shoulder",
+      "case_type": "blind_annotation_pending",
+      "source": "New candidate, not used in the source-derived development examples",
+      "expected_findings": null,
+      "required_evidence": ["reviewer_selects_profile", "annotate_phones", "annotate_syllables", "annotate_spans"],
+      "review_state": "do_not_use_for_rule_tuning",
+      "note": "Useful candidate for digraph, syllable, and pronunciation-dependent overlap review."
+    },
+    {
+      "id": "HOLD-006",
+      "split": "held_out_candidate",
+      "word": "machine",
+      "case_type": "blind_annotation_pending",
+      "source": "New candidate, not used in the source-derived development examples",
+      "expected_findings": null,
+      "required_evidence": ["reviewer_selects_profile", "annotate_phones", "annotate_syllables", "annotate_spans"],
+      "review_state": "do_not_use_for_rule_tuning",
+      "note": "Useful candidate for variable ch and final-e pattern review."
+    },
+    {
+      "id": "HOLD-007",
+      "split": "held_out_candidate",
+      "word": "squeak",
+      "case_type": "blind_annotation_pending",
+      "source": "New candidate, not used in the source-derived development examples",
+      "expected_findings": null,
+      "required_evidence": ["reviewer_selects_profile", "annotate_phones", "annotate_syllables", "annotate_spans"],
+      "review_state": "do_not_use_for_rule_tuning",
+      "note": "Useful candidate for qu, consonant clusters, and vowel-team evidence."
+    },
+    {
+      "id": "HOLD-008",
+      "split": "held_out_candidate",
+      "word": "ocean",
+      "case_type": "blind_annotation_pending",
+      "source": "New candidate, not used in the source-derived development examples",
+      "expected_findings": null,
+      "required_evidence": ["reviewer_selects_profile", "annotate_phones", "annotate_syllables", "annotate_spans"],
+      "review_state": "do_not_use_for_rule_tuning",
+      "note": "Useful candidate for syllabification, vowel spellings, and pronunciation convention review."
+    }
+  ]
+}

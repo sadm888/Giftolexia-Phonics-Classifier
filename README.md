@@ -15,9 +15,13 @@ persistence and student identity.
 The package scaffold, public result model, input normalization, spelling
 candidate scanner, internal evidence/provider contracts, generic rule-based
 alignment search, one-word evidence collection, and evidence-backed
-consonant-digraph, inflection, closed-compound, and vowel-team detectors are in place. The public analysis functions,
-concrete pronunciation providers/rule inventory, category status mapping,
-and the other category detectors are not implemented yet. See
+consonant-digraph, inflection, closed-compound, vowel-team, consonant-blend,
+silent-letter, silent-e, CVC/CVCC, closed/open syllable, consonant-le,
+multisyllabic, r-controlled vowel, diphthong, and irregular-word detector paths,
+the generic category status mapper, and `analyze_word` / `analyze_assessment`
+calls are in place. Concrete pronunciation, alignment, and lexical providers
+remain unselected; categories requiring them return `unavailable` when no
+provider is configured. See
 [`ideation/PROGRESS.md`](ideation/PROGRESS.md) for the current phase and next
 steps, and [`ideation/AGENT-GUIDE.md`](ideation/AGENT-GUIDE.md) for the ordered
 development workflow.

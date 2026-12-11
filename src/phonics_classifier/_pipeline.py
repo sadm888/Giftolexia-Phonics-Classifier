@@ -16,6 +16,8 @@ from ._evidence import (
     InflectionCandidate,
     LexicalEntry,
     Pronunciation,
+    PronunciationPatternCandidate,
+    SilentEPatternCandidate,
 )
 from ._input import NormalizedWord, normalize_word
 from ._patterns import PatternCandidate, scan_patterns
@@ -26,6 +28,10 @@ from ._providers import (
     MorphologyProvider,
     PronunciationProvider,
     ProviderError,
+    RControlledProvider,
+    DiphthongProvider,
+    IrregularityProvider,
+    SilentEProvider,
 )
 
 T = TypeVar("T")
@@ -49,7 +55,7 @@ class ProviderResult(Generic[T]):
 
 
 @dataclass(frozen=True, slots=True)
-class EvidenceProviders:
+class AnalysisProviders:
     """Optional resources supplied by the host or a later package setup."""
 
     pronunciation: PronunciationProvider | None = None
@@ -57,6 +63,10 @@ class EvidenceProviders:
     lexical: LexicalProvider | None = None
     morphology: MorphologyProvider | None = None
     compounds: CompoundProvider | None = None
+    silent_e: SilentEProvider | None = None
+    r_controlled: RControlledProvider | None = None
+    diphthongs: DiphthongProvider | None = None
+    irregularity: IrregularityProvider | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,6 +80,10 @@ class WordEvidence:
     lexical_entry: ProviderResult[LexicalEntry]
     inflections: ProviderResult[InflectionCandidate]
     compounds: ProviderResult[CompoundCandidate]
+    silent_e_patterns: ProviderResult[SilentEPatternCandidate]
+    r_controlled_patterns: ProviderResult[PronunciationPatternCandidate]
+    diphthong_patterns: ProviderResult[PronunciationPatternCandidate]
+    irregularities: ProviderResult[PronunciationPatternCandidate]
 
 
 def _many(provider: object | None, method_name: str, *args: object, **kwargs: object):
@@ -97,9 +111,61 @@ def _one(provider: object | None, method_name: str, *args: object, **kwargs: obj
     return ProviderResult(str(provider_id), EvidenceState.RETURNED, items=(value,))
 
 
+def _alignment_patterns(
+    provider: object | None,
+    method_name: str,
+    word: str,
+    pronunciations: ProviderResult[Pronunciation],
+    alignments: ProviderResult[GraphemePhonemeAlignment],
+    *,
+    lexical_entry: ProviderResult[LexicalEntry] | None = None,
+) -> ProviderResult[PronunciationPatternCandidate]:
+    """Call a candidate provider per unique pronunciation/alignment pair."""
+
+    if provider is None:
+        return ProviderResult(None, EvidenceState.UNCONFIGURED)
+    provider_id = str(getattr(provider, "provider_id", type(provider).__name__))
+    if not alignments.items:
+        return ProviderResult(provider_id, EvidenceState.NO_ENTRY)
+    lexical = (
+        lexical_entry.items[0]
+        if lexical_entry is not None
+        and lexical_entry.state is EvidenceState.RETURNED
+        and len(lexical_entry.items) == 1
+        and lexical_entry.items[0].word.casefold() == word
+        else None
+    )
+    if method_name == "irregularities" and lexical is None:
+        return ProviderResult(provider_id, EvidenceState.NO_ENTRY)
+
+    by_variant: dict[str, list[Pronunciation]] = {}
+    for pronunciation in pronunciations.items:
+        if pronunciation.word.casefold() == word:
+            by_variant.setdefault(pronunciation.variant_id, []).append(pronunciation)
+    candidates: list[PronunciationPatternCandidate] = []
+    failure: str | None = None
+    for alignment in alignments.items:
+        matches = by_variant.get(alignment.pronunciation_variant, ())
+        if alignment.word.casefold() != word or len(matches) != 1:
+            continue
+        args: tuple[object, ...] = (word, matches[0], alignment)
+        if method_name == "irregularities":
+            args += (lexical,)
+        result = _many(provider, method_name, *args)
+        candidates.extend(result.items)
+        if result.state is EvidenceState.FAILED:
+            failure = result.error
+    if failure is not None:
+        return ProviderResult(
+            provider_id, EvidenceState.FAILED, items=tuple(candidates), error=failure
+        )
+    state = EvidenceState.RETURNED if candidates else EvidenceState.NO_ENTRY
+    return ProviderResult(provider_id, state, items=tuple(candidates))
+
+
 def collect_word_evidence(
     word: str,
-    providers: EvidenceProviders = EvidenceProviders(),
+    providers: AnalysisProviders = AnalysisProviders(),
     *,
     profile: str | None = None,
 ) -> WordEvidence:
@@ -158,6 +224,63 @@ def collect_word_evidence(
     inflections = _many(providers.morphology, "inflections", normalized.text)
     compounds = _many(providers.compounds, "compounds", normalized.text)
 
+    if providers.silent_e is None:
+        silent_e_patterns = ProviderResult(None, EvidenceState.UNCONFIGURED)
+    elif not alignments.items:
+        silent_e_patterns = ProviderResult(
+            str(getattr(providers.silent_e, "provider_id", type(providers.silent_e).__name__)),
+            EvidenceState.NO_ENTRY,
+        )
+    else:
+        pronunciation_by_variant: dict[str, list[Pronunciation]] = {}
+        for pronunciation in pronunciations.items:
+            if pronunciation.word.casefold() == normalized.text:
+                pronunciation_by_variant.setdefault(pronunciation.variant_id, []).append(pronunciation)
+        candidates: list[SilentEPatternCandidate] = []
+        failure: str | None = None
+        for alignment in alignments.items:
+            matching = pronunciation_by_variant.get(alignment.pronunciation_variant, ())
+            if len(matching) != 1 or alignment.word.casefold() != normalized.text:
+                continue
+            result = _many(
+                providers.silent_e,
+                "patterns",
+                normalized.text,
+                matching[0],
+                alignment,
+            )
+            candidates.extend(result.items)
+            if result.state is EvidenceState.FAILED:
+                failure = result.error
+        provider_id = str(
+            getattr(providers.silent_e, "provider_id", type(providers.silent_e).__name__)
+        )
+        if failure is not None:
+            silent_e_patterns = ProviderResult(
+                provider_id,
+                EvidenceState.FAILED,
+                items=tuple(candidates),
+                error=failure,
+            )
+        else:
+            state = EvidenceState.RETURNED if candidates else EvidenceState.NO_ENTRY
+            silent_e_patterns = ProviderResult(provider_id, state, items=tuple(candidates))
+
+    r_controlled_patterns = _alignment_patterns(
+        providers.r_controlled, "patterns", normalized.text, pronunciations, alignments
+    )
+    diphthong_patterns = _alignment_patterns(
+        providers.diphthongs, "patterns", normalized.text, pronunciations, alignments
+    )
+    irregularities = _alignment_patterns(
+        providers.irregularity,
+        "irregularities",
+        normalized.text,
+        pronunciations,
+        alignments,
+        lexical_entry=lexical,
+    )
+
     return WordEvidence(
         word=normalized,
         patterns=scan_patterns(normalized),
@@ -166,4 +289,8 @@ def collect_word_evidence(
         lexical_entry=lexical,
         inflections=inflections,
         compounds=compounds,
+        silent_e_patterns=silent_e_patterns,
+        r_controlled_patterns=r_controlled_patterns,
+        diphthong_patterns=diphthong_patterns,
+        irregularities=irregularities,
     )

@@ -10,6 +10,8 @@ from ._evidence import (
     InflectionCandidate,
     LexicalEntry,
     Pronunciation,
+    PronunciationPatternCandidate,
+    SilentEPatternCandidate,
 )
 
 
@@ -68,3 +70,65 @@ class CompoundProvider(Protocol):
 
     def compounds(self, word: str) -> tuple[CompoundCandidate, ...]:
         """Return validated compound analyses with component spans."""
+
+
+class SilentEProvider(Protocol):
+    """Identify validated final-e orthographic relations for one alignment."""
+
+    provider_id: str
+
+    def patterns(
+        self,
+        word: str,
+        pronunciation: Pronunciation,
+        alignment: GraphemePhonemeAlignment,
+    ) -> tuple[SilentEPatternCandidate, ...]:
+        """Return VCe relations with original spans and an explicit subtype.
+
+        The provider must distinguish a long-vowel pattern, soft-consonant
+        effect, or non-long-vowel exception; a silent final e alone is not
+        sufficient evidence for a VCe pattern.
+        """
+
+
+class RControlledProvider(Protocol):
+    """Attest pronunciation-specific vowel-r relations within a syllable."""
+
+    provider_id: str
+
+    def patterns(
+        self,
+        word: str,
+        pronunciation: Pronunciation,
+        alignment: GraphemePhonemeAlignment,
+    ) -> tuple[PronunciationPatternCandidate, ...]:
+        """Return validated r-controlled occurrences for this variant."""
+
+
+class DiphthongProvider(Protocol):
+    """Apply a documented phonological convention to identify glides."""
+
+    provider_id: str
+
+    def patterns(
+        self,
+        word: str,
+        pronunciation: Pronunciation,
+        alignment: GraphemePhonemeAlignment,
+    ) -> tuple[PronunciationPatternCandidate, ...]:
+        """Return glide-in-one-syllable findings; spelling is only span evidence."""
+
+
+class IrregularityProvider(Protocol):
+    """Compare a lexical word's alignment with a declared regular rule set."""
+
+    provider_id: str
+
+    def irregularities(
+        self,
+        word: str,
+        pronunciation: Pronunciation,
+        alignment: GraphemePhonemeAlignment,
+        lexical_entry: LexicalEntry,
+    ) -> tuple[PronunciationPatternCandidate, ...]:
+        """Return localized correspondences outside the named regular inventory."""

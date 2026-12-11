@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import Enum
 
-from .models import Span
+from .models import Category, Span
 
 
 @dataclass(frozen=True, slots=True)
@@ -32,6 +32,18 @@ class PhonemeKind(str, Enum):
     CONSONANT = "consonant"
     VOWEL = "vowel"
     OTHER = "other"
+
+
+class PhonemeFeature(str, Enum):
+    """Optional articulatory details needed by rules beyond broad phone kind."""
+
+    LATERAL = "lateral"
+
+
+class SilentERelation(str, Enum):
+    LONG_VOWEL = "long_vowel"
+    SOFT_CONSONANT = "soft_consonant"
+    NON_LONG_EXCEPTION = "non_long_exception"
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,6 +77,7 @@ class Pronunciation:
     source: str
     syllabification: Syllabification | None = None
     phoneme_kinds: tuple[PhonemeKind, ...] | None = None
+    phoneme_features: tuple[frozenset[PhonemeFeature], ...] | None = None
 
     def __post_init__(self) -> None:
         if not self.word:
@@ -79,6 +92,18 @@ class Pronunciation:
             not isinstance(kind, PhonemeKind) for kind in self.phoneme_kinds
         ):
             raise ValueError("Phoneme kinds must use the PhonemeKind enum")
+        if self.phoneme_features is not None and len(self.phoneme_features) != len(self.phonemes):
+            raise ValueError("Phoneme features must have one entry per phoneme")
+        if self.phoneme_features is not None and any(
+            not isinstance(features, frozenset) for features in self.phoneme_features
+        ):
+            raise ValueError("Each phoneme feature entry must be a frozenset")
+        if self.phoneme_features is not None and any(
+            not isinstance(feature, PhonemeFeature)
+            for features in self.phoneme_features
+            for feature in features
+        ):
+            raise ValueError("Phoneme features must use the PhonemeFeature enum")
         if self.syllabification and self.syllabification.syllables[-1].end != len(self.phonemes):
             raise ValueError("Syllabification must cover all pronunciation phonemes")
 
@@ -184,3 +209,75 @@ class CompoundCandidate:
             if component.span.start < previous_end:
                 raise ValueError("Compound component spans must be ordered and non-overlapping")
             previous_end = component.span.end
+
+
+@dataclass(frozen=True, slots=True)
+class SilentEPatternCandidate:
+    """Provider-validated relation between a vowel, consonant(s), and final e."""
+
+    word: str
+    vowel_span: Span
+    consonant_span: Span
+    silent_e_span: Span
+    pronunciation_variant: str
+    relation: SilentERelation
+    source: str
+    rationale: str
+
+    def __post_init__(self) -> None:
+        if not self.word or not self.pronunciation_variant or not self.source:
+            raise ValueError("Silent-e candidate word, variant, and source are required")
+        if not self.rationale.strip():
+            raise ValueError("Silent-e candidate rationale must not be empty")
+        if not isinstance(self.relation, SilentERelation):
+            raise ValueError("Silent-e relation must use the SilentERelation enum")
+        if self.silent_e_span.end - self.silent_e_span.start != 1:
+            raise ValueError("Silent-e span must identify exactly one final letter")
+        if self.vowel_span.start >= self.vowel_span.end:
+            raise ValueError("Silent-e candidate needs a non-empty vowel span")
+        if self.consonant_span.start >= self.consonant_span.end:
+            raise ValueError("Silent-e candidate needs a non-empty consonant span")
+        if not (
+            self.vowel_span.start < self.vowel_span.end
+            and self.vowel_span.end <= self.consonant_span.start
+            and self.consonant_span.end == self.silent_e_span.start
+        ):
+            raise ValueError("Silent-e spans must be ordered vowel, consonant, final e")
+
+
+@dataclass(frozen=True, slots=True)
+class PronunciationPatternCandidate:
+    """Provider-validated pronunciation-dependent category occurrence."""
+
+    category: Category
+    word: str
+    grapheme_span: Span
+    phoneme_span: PhonemeSpan
+    pronunciation_variant: str
+    syllable_index: int | None
+    source: str
+    rationale: str
+    rule_inventory_id: str | None = None
+
+    def __post_init__(self) -> None:
+        if self.category not in (
+            Category.R_CONTROLLED_VOWEL, Category.DIPHTHONG, Category.IRREGULAR_WORD
+        ):
+            raise ValueError("Pronunciation pattern candidate has an unsupported category")
+        if not self.word or not self.pronunciation_variant or not self.source:
+            raise ValueError("Pronunciation pattern candidate fields must not be empty")
+        if not self.rationale.strip():
+            raise ValueError("Pronunciation pattern candidate rationale is required")
+        if self.grapheme_span.start == self.grapheme_span.end:
+            raise ValueError("Pronunciation pattern candidate span must not be empty")
+        if self.phoneme_span.start == self.phoneme_span.end:
+            raise ValueError("Pronunciation pattern candidate phoneme span must not be empty")
+        if self.syllable_index is not None and self.syllable_index < 0:
+            raise ValueError("Pronunciation pattern candidate syllable index must be non-negative")
+        if (
+            self.category in (Category.R_CONTROLLED_VOWEL, Category.DIPHTHONG)
+            and self.syllable_index is None
+        ):
+            raise ValueError("Syllable-level sound patterns require a syllable index")
+        if self.category is Category.IRREGULAR_WORD and not (self.rule_inventory_id or "").strip():
+            raise ValueError("Irregular-word evidence requires a regular rule inventory id")

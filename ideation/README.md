@@ -46,6 +46,17 @@ The documents propose phoneme-aware analysis, a pronunciation lexicon, lexical r
 21. [20-inflection-detector.md](20-inflection-detector.md) — morphology-backed inflection findings, span checks, and false-positive limits.
 22. [21-compound-detector.md](21-compound-detector.md) — provider-attested closed compound findings and component-span validation.
 23. [22-vowel-team-detector.md](22-vowel-team-detector.md) — vowel-team alignment rule and provider-supplied phoneme-kind requirement.
+24. [23-consonant-blend-detector.md](23-consonant-blend-detector.md) — blend phoneme sequence, syllable, and boundary validation.
+25. [24-silent-letter-detector.md](24-silent-letter-detector.md) — explicit null-alignment rule and pronounced-grapheme safeguards.
+26. [25-silent-e-detector.md](25-silent-e-detector.md) — provider-validated final-e relation, alignment checks, and exception subtype.
+27. [26-category-status-mapping.md](26-category-status-mapping.md) — supported/not-found/uncertain/unavailable mapping and missing-category behavior.
+28. [27-analysis-orchestration.md](27-analysis-orchestration.md) — public entry points, provider injection, and partial-coverage results.
+29. [28-syllable-shape-detector.md](28-syllable-shape-detector.md) — pronunciation-backed CVC/CVCC phoneme-shape findings.
+30. [29-syllable-categories.md](29-syllable-categories.md) — closed/open, consonant-le, and multisyllabic findings.
+31. [30-pronunciation-pattern-detectors.md](30-pronunciation-pattern-detectors.md) — provider-attested r-controlled, diphthong, and irregular-word paths.
+32. [review-set-v0.1.json](review-set-v0.1.json) — draft source-based development cases and unannotated held-out candidates.
+33. [31-review-set-annotation-protocol.md](31-review-set-annotation-protocol.md) — annotation, split, coverage, and scorecard rules.
+34. [32-provider-coverage-matrix.md](32-provider-coverage-matrix.md) — category evidence requirements mapped to provider/resource gaps and review cases.
 
 For a fresh Codex session, start with the repository-level [`../AGENTS.md`](../AGENTS.md), then read [PROGRESS.md](PROGRESS.md).
 
