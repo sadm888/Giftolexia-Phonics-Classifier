@@ -20,7 +20,7 @@ class ProviderError(RuntimeError):
 
 
 class PronunciationProvider(Protocol):
-    """Return declared pronunciation variants for one normalized word."""
+    """Return declared pronunciation variants for a case-folded lookup form."""
 
     provider_id: str
 
@@ -30,50 +30,59 @@ class PronunciationProvider(Protocol):
         """Return declared variants; with no profile, do not silently pick one.
 
         An empty tuple means this provider has no entry, not that the word is
-        irregular. Every returned Pronunciation carries its own profile/source.
+        irregular. Every returned Pronunciation carries its own profile/source;
+        its ``word`` field must be the case-folded lookup form supplied here.
         """
 
 
 class AlignmentProvider(Protocol):
-    """Align a spelling to one provider-supplied pronunciation variant."""
+    """Align the original spelling to one provider-supplied pronunciation."""
 
     provider_id: str
 
     def align(
         self, word: str, pronunciation: Pronunciation
     ) -> tuple[GraphemePhonemeAlignment, ...]:
-        """Return one or more candidate alignments with source provenance."""
+        """Return alignments with grapheme offsets into the exact ``word``.
+
+        ``word`` is the caller's original spelling; ``pronunciation.word`` is
+        its case-folded lookup form. The returned alignment's ``word`` must
+        preserve the original spelling so all character offsets stay usable.
+        """
 
 
 class LexicalProvider(Protocol):
-    """Look up whether a normalized spelling is an established lexical item."""
+    """Look up whether a case-folded spelling is a lexical item."""
 
     provider_id: str
 
     def lookup(self, word: str) -> LexicalEntry | None:
-        """Return an entry or None when the provider has no lexical evidence."""
+        """Return an entry or None when no evidence exists.
+
+        ``word`` is case-folded; the returned entry's word should use that form.
+        """
 
 
 class MorphologyProvider(Protocol):
-    """Return validated inflection candidates rather than suffix substrings."""
+    """Return validated inflections with spans into the original spelling."""
 
     provider_id: str
 
     def inflections(self, word: str) -> tuple[InflectionCandidate, ...]:
-        """Return candidates with valid bases, grammatical function, and spans."""
+        """Return candidates with spans into this exact, original-spelling word."""
 
 
 class CompoundProvider(Protocol):
-    """Return attested closed compounds; component words alone do not suffice."""
+    """Return attested closed compounds with original-spelling component spans."""
 
     provider_id: str
 
     def compounds(self, word: str) -> tuple[CompoundCandidate, ...]:
-        """Return validated compound analyses with component spans."""
+        """Return validated compounds with component spans into ``word``."""
 
 
 class SilentEProvider(Protocol):
-    """Identify validated final-e orthographic relations for one alignment."""
+    """Identify final-e relations with spans into the original spelling."""
 
     provider_id: str
 
@@ -92,7 +101,7 @@ class SilentEProvider(Protocol):
 
 
 class RControlledProvider(Protocol):
-    """Attest pronunciation-specific vowel-r relations within a syllable."""
+    """Attest pronunciation-specific vowel-r relations using original offsets."""
 
     provider_id: str
 
@@ -106,7 +115,7 @@ class RControlledProvider(Protocol):
 
 
 class DiphthongProvider(Protocol):
-    """Apply a documented phonological convention to identify glides."""
+    """Identify pronunciation-specific glides with spans into original spelling."""
 
     provider_id: str
 
@@ -120,7 +129,7 @@ class DiphthongProvider(Protocol):
 
 
 class IrregularityProvider(Protocol):
-    """Compare a lexical word's alignment with a declared regular rule set."""
+    """Compare original-spelling alignment to a declared regular rule set."""
 
     provider_id: str
 

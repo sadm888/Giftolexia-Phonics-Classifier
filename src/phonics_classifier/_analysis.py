@@ -34,6 +34,7 @@ from .models import (
     AssessmentAnalysis,
     Category,
     Finding,
+    Granularity,
     WordAnalysis,
     WordStatus,
 )

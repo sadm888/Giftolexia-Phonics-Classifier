@@ -22,8 +22,8 @@ the generic category status mapper, and `analyze_word` / `analyze_assessment`
 calls are in place. Concrete pronunciation, alignment, and lexical providers
 remain unselected; categories requiring them return `unavailable` when no
 provider is configured. See
-[`ideation/PROGRESS.md`](ideation/PROGRESS.md) for the current phase and next
-steps, and [`ideation/AGENT-GUIDE.md`](ideation/AGENT-GUIDE.md) for the ordered
+[`planning/PROGRESS.md`](planning/PROGRESS.md) for the current phase and next
+steps, and [`planning/AGENT-GUIDE.md`](planning/AGENT-GUIDE.md) for the ordered
 development workflow.
 
 ## Public result model
@@ -31,9 +31,39 @@ development workflow.
 The package exports `Category`, `Granularity`, `AnalysisStatus`, `WordStatus`,
 `Span`, `Finding`, `CategoryResult`, `WordAnalysis`, `AssessmentAnalysis`, and
 `AnalysisConfig`. The contract and examples are documented in
-[`ideation/14-public-contract.md`](ideation/14-public-contract.md). The planned
-entry points are `analyze_word(...)` and `analyze_assessment(...)`; detector
-implementation is a later phase.
+[`planning/14-public-contract.md`](planning/14-public-contract.md). The
+`analyze_word(...)` and `analyze_assessment(...)` entry points are implemented.
+Detector paths for all 16 categories are connected to the public analysis flow,
+but required evidence providers are not selected by default and review/provider
+evaluation is still pending. See the progress guide for current implementation
+and release-readiness status.
+
+## Supplying evidence providers
+
+Host-side adapters can implement the protocols and evidence records from the
+public `phonics_classifier.providers` module. The package root also re-exports
+these types for convenience. For example:
+
+```python
+from phonics_classifier import AnalysisProviders, Pronunciation
+from phonics_classifier.providers import PronunciationProvider
+
+
+class MyPronunciations:
+    provider_id = "my-lexicon-v1"
+
+    def pronunciations(self, word: str, *, profile: str | None = None):
+        # Return all available variants for this case-folded lookup form.
+        return ()
+
+
+providers = AnalysisProviders(pronunciation=MyPronunciations())
+```
+
+`PronunciationProvider` is a structural typing protocol; adapters do not need
+to inherit from it. Other evidence types and provider contracts are listed in
+[`planning/17-evidence-provider-contracts.md`](planning/17-evidence-provider-contracts.md).
+No concrete provider is bundled or selected by this example.
 
 ## Package development setup
 
@@ -60,4 +90,4 @@ backend after passage comparison identifies an actual error. No separate
 process or service is intended.
 
 The package currently has no runtime dependencies. Add dependencies only after
-the resource evaluation documented under `ideation/` justifies them.
+the resource evaluation documented under `planning/` justifies them.

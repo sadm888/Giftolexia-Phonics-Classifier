@@ -120,11 +120,12 @@ def _alignment_patterns(
     *,
     lexical_entry: ProviderResult[LexicalEntry] | None = None,
 ) -> ProviderResult[PronunciationPatternCandidate]:
-    """Call a candidate provider per unique pronunciation/alignment pair."""
+    """Call a candidate provider with the original spelling per evidence path."""
 
     if provider is None:
         return ProviderResult(None, EvidenceState.UNCONFIGURED)
     provider_id = str(getattr(provider, "provider_id", type(provider).__name__))
+    lookup_form = word.casefold()
     if not alignments.items:
         return ProviderResult(provider_id, EvidenceState.NO_ENTRY)
     lexical = (
@@ -132,7 +133,7 @@ def _alignment_patterns(
         if lexical_entry is not None
         and lexical_entry.state is EvidenceState.RETURNED
         and len(lexical_entry.items) == 1
-        and lexical_entry.items[0].word.casefold() == word
+        and lexical_entry.items[0].word.casefold() == lookup_form
         else None
     )
     if method_name == "irregularities" and lexical is None:
@@ -140,13 +141,13 @@ def _alignment_patterns(
 
     by_variant: dict[str, list[Pronunciation]] = {}
     for pronunciation in pronunciations.items:
-        if pronunciation.word.casefold() == word:
+        if pronunciation.word.casefold() == lookup_form:
             by_variant.setdefault(pronunciation.variant_id, []).append(pronunciation)
     candidates: list[PronunciationPatternCandidate] = []
     failure: str | None = None
     for alignment in alignments.items:
         matches = by_variant.get(alignment.pronunciation_variant, ())
-        if alignment.word.casefold() != word or len(matches) != 1:
+        if alignment.word.casefold() != lookup_form or len(matches) != 1:
             continue
         args: tuple[object, ...] = (word, matches[0], alignment)
         if method_name == "irregularities":
@@ -174,6 +175,9 @@ def collect_word_evidence(
     Only the documented ``ProviderError`` is converted to a failed outcome;
     programming errors remain visible to the caller. Alignment is attempted
     separately for every pronunciation returned by the pronunciation source.
+    Lookup-only providers receive the case-folded form. Providers returning
+    character spans receive the untouched original spelling so their offsets
+    match the public result coordinate system.
     If no pronunciation is available, the alignment provider is marked
     unconfigured or no-entry consistently with its availability.
     """
@@ -200,7 +204,7 @@ def collect_word_evidence(
             result = _many(
                 providers.alignment,
                 "align",
-                normalized.text,
+                normalized.original,
                 pronunciation,
             )
             alignment_items.extend(result.items)
@@ -221,8 +225,10 @@ def collect_word_evidence(
             alignments = ProviderResult(provider_id, state, items=tuple(alignment_items))
 
     lexical = _one(providers.lexical, "lookup", normalized.text)
-    inflections = _many(providers.morphology, "inflections", normalized.text)
-    compounds = _many(providers.compounds, "compounds", normalized.text)
+    # These providers return spans, so they receive the untouched input and
+    # can report coordinates directly in the caller's original spelling.
+    inflections = _many(providers.morphology, "inflections", normalized.original)
+    compounds = _many(providers.compounds, "compounds", normalized.original)
 
     if providers.silent_e is None:
         silent_e_patterns = ProviderResult(None, EvidenceState.UNCONFIGURED)
@@ -245,7 +251,7 @@ def collect_word_evidence(
             result = _many(
                 providers.silent_e,
                 "patterns",
-                normalized.text,
+                normalized.original,
                 matching[0],
                 alignment,
             )
@@ -267,15 +273,15 @@ def collect_word_evidence(
             silent_e_patterns = ProviderResult(provider_id, state, items=tuple(candidates))
 
     r_controlled_patterns = _alignment_patterns(
-        providers.r_controlled, "patterns", normalized.text, pronunciations, alignments
+        providers.r_controlled, "patterns", normalized.original, pronunciations, alignments
     )
     diphthong_patterns = _alignment_patterns(
-        providers.diphthongs, "patterns", normalized.text, pronunciations, alignments
+        providers.diphthongs, "patterns", normalized.original, pronunciations, alignments
     )
     irregularities = _alignment_patterns(
         providers.irregularity,
         "irregularities",
-        normalized.text,
+        normalized.original,
         pronunciations,
         alignments,
         lexical_entry=lexical,
