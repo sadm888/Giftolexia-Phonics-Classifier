@@ -21,17 +21,13 @@ multisyllabic, r-controlled vowel, diphthong, and irregular-word detector paths,
 the generic category status mapper, and `analyze_word` / `analyze_assessment`
 calls are in place. Concrete pronunciation, alignment, and lexical providers
 remain unselected; categories requiring them return `unavailable` when no
-provider is configured. See
-[`planning/PROGRESS.md`](planning/PROGRESS.md) for the current phase and next
-steps, and [`planning/AGENT-GUIDE.md`](planning/AGENT-GUIDE.md) for the ordered
-development workflow.
+provider is configured. Review and host integration remain pending.
 
 ## Public result model
 
 The package exports `Category`, `Granularity`, `AnalysisStatus`, `WordStatus`,
 `Span`, `Finding`, `CategoryResult`, `WordAnalysis`, `AssessmentAnalysis`, and
-`AnalysisConfig`. The contract and examples are documented in
-[`planning/14-public-contract.md`](planning/14-public-contract.md). The
+`AnalysisConfig`. The public API is described in this README. The
 `analyze_word(...)` and `analyze_assessment(...)` entry points are implemented.
 Detector paths for all 16 categories are connected to the public analysis flow,
 but required evidence providers are not selected by default and review/provider
@@ -62,8 +58,8 @@ providers = AnalysisProviders(pronunciation=MyPronunciations())
 
 `PronunciationProvider` is a structural typing protocol; adapters do not need
 to inherit from it. Other evidence types and provider contracts are listed in
-[`planning/17-evidence-provider-contracts.md`](planning/17-evidence-provider-contracts.md).
-No concrete provider is bundled or selected by this example.
+the public `phonics_classifier.providers` module. No concrete provider is
+bundled or selected by this example.
 `AnalysisProviders` checks each configured adapter's required callable method
 when the bundle is constructed; it validates returned evidence later during
 analysis.
@@ -148,9 +144,7 @@ restored_result = analysis_from_json(payload)
 ```
 
 The current v1 envelope is provisional and awaits host-team approval before
-use for persistence or transport. See
-[`planning/41-json-serialization-contract.md`](planning/41-json-serialization-contract.md)
-for field and compatibility rules.
+use for persistence or transport.
 
 ## Package development setup
 
@@ -176,17 +170,9 @@ The final app integration calls the analysis functions from its existing
 backend after passage comparison identifies an actual error. No separate
 process or service is intended.
 
-[`examples/reading_app_adapter.py`](examples/reading_app_adapter.py) is a
-copyable in-process adapter example. It keeps host record keys outside the
-classifier call while preserving result order, including when expected words
-repeat. It uses no configured pronunciation providers, so pronunciation-based
-categories may be unavailable.
+The package currently has no runtime dependencies.
 
-The package currently has no runtime dependencies. Add dependencies only after
-the resource evaluation documented under `planning/` justifies them.
-
-Run the dependency-free contract and evaluation-tool tests from the repository
-root with:
+Run the package test suite from the repository root with:
 
 ```powershell
 python -m unittest discover -s tests -t .

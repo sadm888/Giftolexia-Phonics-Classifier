@@ -1,0 +1,15 @@
+# Keep project planning and demonstration material in the local workspace.
+/planning/
+/ideation/
+/examples/
+/AGENTS.md
+
+# These tests exercise local-only planning/example files.
+/tests/test_evaluation_tools.py
+/tests/test_human_gated_validators.py
+/tests/test_planning_validators.py
+/tests/test_reading_app_adapter.py
+
+# Python-generated files.
+__pycache__/
+*.py[cod]

@@ -1,8 +1,8 @@
 """Explicit, versioned JSON mapping for public analysis results.
 
-Schema version 1.0 is provisional until the Reading App team approves the
-proposal in ``planning/41-json-serialization-contract.md``. This module avoids
-implicit dataclass conversion so field names and enum encodings stay visible.
+Schema version 1.0 is provisional until the Reading App team approves it. This
+module avoids implicit dataclass conversion so field names and enum encodings
+stay visible.
 """
 
 from __future__ import annotations

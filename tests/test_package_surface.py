@@ -19,7 +19,7 @@ class PackageSurfaceTests(unittest.TestCase):
                 self.assertTrue(all(hasattr(module, name) for name in module.__all__))
 
     def test_project_python_files_parse_with_python_310_grammar(self) -> None:
-        directories = ("src", "examples", "planning", "tests")
+        directories = ("src", "tests")
         files = sorted(
             path
             for directory in directories
