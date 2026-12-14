@@ -64,6 +64,62 @@ providers = AnalysisProviders(pronunciation=MyPronunciations())
 to inherit from it. Other evidence types and provider contracts are listed in
 [`planning/17-evidence-provider-contracts.md`](planning/17-evidence-provider-contracts.md).
 No concrete provider is bundled or selected by this example.
+`AnalysisProviders` checks each configured adapter's required callable method
+when the bundle is constructed; it validates returned evidence later during
+analysis.
+
+For a small host-curated pronunciation table, the optional
+`InMemoryPronunciationProvider` is available from `phonics_classifier.providers`.
+It contains no bundled entries and returns every stored variant unless an
+explicit profile is requested:
+
+```python
+from phonics_classifier import AnalysisProviders, Pronunciation
+from phonics_classifier.providers import InMemoryPronunciationProvider
+
+pronunciations = InMemoryPronunciationProvider({
+    "ship": (
+        Pronunciation(
+            word="ship",
+            phonemes=("SH", "IH", "P"),
+            profile="example-profile",
+            variant_id="example-profile-v1",
+            source="host-reviewed-entry-001",
+        ),
+    ),
+})
+providers = AnalysisProviders(pronunciation=pronunciations)
+```
+
+The example entry is illustrative, not a project-approved pronunciation or
+phoneme convention. Host data remains responsible for source and profile
+accuracy; the adapter does not perform grapheme/phoneme alignment.
+
+For host-curated lexical evidence, `InMemoryLexicalProvider` accepts
+case-folded `LexicalEntry` records and returns `None` for a missing key. That
+miss does not imply that a word is invalid, irregular, or a compound:
+
+```python
+from phonics_classifier import LexicalEntry
+from phonics_classifier.providers import InMemoryLexicalProvider
+
+lexicon = InMemoryLexicalProvider({
+    "sunflower": LexicalEntry(word="sunflower", source="host-reviewed-lexicon-v1"),
+})
+```
+
+`InMemoryMorphologyProvider` and `InMemoryCompoundProvider` also accept
+host-reviewed candidate tuples. Since those records contain offsets into the
+untouched input, their mappings use exact original spellings; differently
+cased input does not reuse potentially misaligned spans. Neither adapter
+bundles morphology or compound data.
+
+`InMemorySilentEProvider`, `InMemoryRControlledProvider`,
+`InMemoryDiphthongProvider`, and `InMemoryIrregularityProvider` serve
+host-attested, variant-specific candidate records. They also key by exact
+spelling. The detectors and pipeline still validate alignment, pronunciation,
+and lexical ownership; these adapters only return stored records and bundle no
+phonics rules or linguistic data.
 
 For adapters that use explicit grapheme-to-phoneme rules, the reusable
 alignment algorithm is available from `phonics_classifier.alignment`:
@@ -119,6 +175,12 @@ print(phonics_classifier.__version__)
 The final app integration calls the analysis functions from its existing
 backend after passage comparison identifies an actual error. No separate
 process or service is intended.
+
+[`examples/reading_app_adapter.py`](examples/reading_app_adapter.py) is a
+copyable in-process adapter example. It keeps host record keys outside the
+classifier call while preserving result order, including when expected words
+repeat. It uses no configured pronunciation providers, so pronunciation-based
+categories may be unavailable.
 
 The package currently has no runtime dependencies. Add dependencies only after
 the resource evaluation documented under `planning/` justifies them.

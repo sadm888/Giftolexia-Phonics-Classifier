@@ -23,6 +23,16 @@ from ._evidence import (
     SyllabificationMethod,
 )
 from ._pipeline import AnalysisProviders
+from .memory_providers import (
+    InMemoryCompoundProvider,
+    InMemoryDiphthongProvider,
+    InMemoryIrregularityProvider,
+    InMemoryLexicalProvider,
+    InMemoryMorphologyProvider,
+    InMemoryPronunciationProvider,
+    InMemoryRControlledProvider,
+    InMemorySilentEProvider,
+)
 from ._providers import (
     AlignmentProvider,
     CompoundProvider,
@@ -46,6 +56,14 @@ __all__ = [
     "DiphthongProvider",
     "GraphemePhonemeAlignment",
     "InflectionCandidate",
+    "InMemoryCompoundProvider",
+    "InMemoryDiphthongProvider",
+    "InMemoryIrregularityProvider",
+    "InMemoryLexicalProvider",
+    "InMemoryMorphologyProvider",
+    "InMemoryPronunciationProvider",
+    "InMemoryRControlledProvider",
+    "InMemorySilentEProvider",
     "IrregularityProvider",
     "LexicalEntry",
     "LexicalProvider",

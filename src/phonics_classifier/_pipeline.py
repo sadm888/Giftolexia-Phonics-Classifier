@@ -91,6 +91,27 @@ class AnalysisProviders:
     diphthongs: DiphthongProvider | None = None
     irregularity: IrregularityProvider | None = None
 
+    def __post_init__(self) -> None:
+        """Fail early when a configured adapter lacks its required operation."""
+
+        required_methods = (
+            ("pronunciation", "pronunciations"),
+            ("alignment", "align"),
+            ("lexical", "lookup"),
+            ("morphology", "inflections"),
+            ("compounds", "compounds"),
+            ("silent_e", "patterns"),
+            ("r_controlled", "patterns"),
+            ("diphthongs", "patterns"),
+            ("irregularity", "irregularities"),
+        )
+        for field_name, method_name in required_methods:
+            provider = getattr(self, field_name)
+            if provider is not None and not callable(getattr(provider, method_name, None)):
+                raise TypeError(
+                    f"{field_name} provider must expose callable {method_name}()"
+                )
+
 
 @dataclass(frozen=True, slots=True)
 class WordEvidence:
