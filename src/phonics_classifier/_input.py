@@ -15,9 +15,31 @@ class NormalizedWord:
     text: str
     original_spans: tuple[Span, ...]
 
+    def __post_init__(self) -> None:
+        if not isinstance(self.original, str) or not isinstance(self.text, str):
+            raise TypeError("NormalizedWord original and text must be strings")
+        _validate_word(self.original)
+        if not isinstance(self.original_spans, tuple) or any(
+            not isinstance(span, Span) for span in self.original_spans
+        ):
+            raise TypeError("NormalizedWord original_spans must be a tuple of Span records")
+
+        expected_text_parts: list[str] = []
+        expected_spans: list[Span] = []
+        for index, character in enumerate(self.original):
+            folded = character.casefold()
+            expected_text_parts.append(folded)
+            expected_spans.extend(Span(index, index + 1) for _ in folded)
+        if self.text != "".join(expected_text_parts):
+            raise ValueError("NormalizedWord text must be the case-folded original")
+        if self.original_spans != tuple(expected_spans):
+            raise ValueError("NormalizedWord offsets must map each folded character to its source")
+
     def original_span(self, normalized_span: Span) -> Span:
         """Map a non-empty normalized span back to the original input."""
 
+        if not isinstance(normalized_span, Span):
+            raise TypeError("normalized_span must be a Span")
         if normalized_span.end > len(self.original_spans):
             raise ValueError("Normalized span exceeds normalized word length")
         if normalized_span.start == normalized_span.end:
@@ -37,6 +59,21 @@ def normalize_word(word: str) -> NormalizedWord:
     character that produced it.
     """
 
+    _validate_word(word)
+
+    folded: list[str] = []
+    offsets: list[Span] = []
+    for index, character in enumerate(word):
+        result = character.casefold()
+        folded.extend(result)
+        offsets.extend(Span(index, index + 1) for _ in result)
+
+    return NormalizedWord(word, "".join(folded), tuple(offsets))
+
+
+def _validate_word(word: str) -> None:
+    """Check the shared accepted-token policy without producing normalized data."""
+
     if not isinstance(word, str):
         raise TypeError("word must be a string")
     if not word:
@@ -47,19 +84,10 @@ def normalize_word(word: str) -> NormalizedWord:
     for index, character in enumerate(word):
         if character.isalpha():
             continue
-        if character in ("'", "’", "-"):
+        if character in ("'", "-"):
             if index == 0 or index == len(word) - 1:
                 raise ValueError("apostrophes and hyphens must be internal")
             if not word[index - 1].isalpha() or not word[index + 1].isalpha():
                 raise ValueError("apostrophes and hyphens must separate letters")
             continue
         raise ValueError(f"unsupported character in word: {character!r}")
-
-    folded: list[str] = []
-    offsets: list[Span] = []
-    for index, character in enumerate(word):
-        result = character.casefold()
-        folded.extend(result)
-        offsets.extend(Span(index, index + 1) for _ in result)
-
-    return NormalizedWord(word, "".join(folded), tuple(offsets))

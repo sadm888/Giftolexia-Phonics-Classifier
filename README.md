@@ -184,3 +184,10 @@ categories may be unavailable.
 
 The package currently has no runtime dependencies. Add dependencies only after
 the resource evaluation documented under `planning/` justifies them.
+
+Run the dependency-free contract and evaluation-tool tests from the repository
+root with:
+
+```powershell
+python -m unittest discover -s tests -t .
+```

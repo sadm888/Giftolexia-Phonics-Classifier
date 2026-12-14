@@ -37,6 +37,12 @@ class CategoryAssessment:
             raise ValueError("CategoryAssessment category must use the Category enum")
         if not isinstance(self.coverage, EvidenceCoverage):
             raise ValueError("CategoryAssessment coverage must use EvidenceCoverage")
+        if not isinstance(self.findings, tuple) or any(
+            not isinstance(finding, Finding) for finding in self.findings
+        ):
+            raise TypeError("CategoryAssessment findings must be a tuple of Finding records")
+        if self.explanation is not None and not isinstance(self.explanation, str):
+            raise TypeError("CategoryAssessment explanation must be a string or None")
         if any(
             finding.category is not self.category
             or finding.status is not AnalysisStatus.SUPPORTED
@@ -123,6 +129,8 @@ def build_category_results(
     this module does not guess which providers a category requires.
     """
 
+    if not isinstance(include_not_found, bool):
+        raise TypeError("include_not_found must be a boolean")
     if any(not isinstance(category, Category) for category in assessments):
         raise ValueError("Assessment mapping keys must use the Category enum")
 

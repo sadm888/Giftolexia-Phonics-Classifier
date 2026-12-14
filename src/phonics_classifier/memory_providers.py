@@ -21,7 +21,21 @@ from ._evidence import (
 )
 
 
-class InMemoryPronunciationProvider:
+class _ImmutableInMemoryProvider:
+    """Allow adapter fields to be initialized once, then keep them stable."""
+
+    __slots__ = ()
+
+    def __setattr__(self, name: str, value: object) -> None:
+        try:
+            object.__getattribute__(self, name)
+        except AttributeError:
+            object.__setattr__(self, name, value)
+        else:
+            raise AttributeError(f"{type(self).__name__} configuration is immutable")
+
+
+class InMemoryPronunciationProvider(_ImmutableInMemoryProvider):
     """Serve host-supplied pronunciation records without an external resource."""
 
     __slots__ = ("provider_id", "_entries")
@@ -73,7 +87,7 @@ class InMemoryPronunciationProvider:
         return tuple(item for item in records if item.profile == profile)
 
 
-class InMemoryLexicalProvider:
+class InMemoryLexicalProvider(_ImmutableInMemoryProvider):
     """Serve host-supplied lexical entries without asserting absent words invalid."""
 
     __slots__ = ("provider_id", "_entries")
@@ -111,7 +125,7 @@ class InMemoryLexicalProvider:
         return self._entries.get(word.casefold())
 
 
-class InMemoryMorphologyProvider:
+class InMemoryMorphologyProvider(_ImmutableInMemoryProvider):
     """Serve pre-reviewed inflection candidates keyed by exact input spelling."""
 
     __slots__ = ("provider_id", "_entries")
@@ -148,7 +162,7 @@ class InMemoryMorphologyProvider:
         return self._entries.get(word, ())
 
 
-class InMemoryCompoundProvider:
+class InMemoryCompoundProvider(_ImmutableInMemoryProvider):
     """Serve attested closed-compound candidates keyed by exact spelling."""
 
     __slots__ = ("provider_id", "_entries")
@@ -206,7 +220,7 @@ def _pattern_entries(
     return MappingProxyType(copied)
 
 
-class InMemorySilentEProvider:
+class InMemorySilentEProvider(_ImmutableInMemoryProvider):
     """Serve host-attested silent-e relations keyed by exact spelling."""
 
     __slots__ = ("provider_id", "_entries")
@@ -236,7 +250,7 @@ class InMemorySilentEProvider:
         )
 
 
-class _InMemoryPronunciationPatternProvider:
+class _InMemoryPronunciationPatternProvider(_ImmutableInMemoryProvider):
     """Shared exact-spelling store for provider-attested variant patterns."""
 
     __slots__ = ("provider_id", "_entries")

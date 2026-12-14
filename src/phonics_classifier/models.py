@@ -2,9 +2,40 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from copy import deepcopy
 from dataclasses import dataclass, field
 from enum import Enum
+from types import MappingProxyType
 from typing import Mapping
+
+
+class _FrozenDetails(Mapping[str, str]):
+    """Immutable details mapping that remains compatible with dataclass copying."""
+
+    __slots__ = ("_data",)
+
+    def __init__(self, values: Mapping[str, str]) -> None:
+        object.__setattr__(self, "_data", MappingProxyType(dict(values)))
+
+    def __getitem__(self, key: str) -> str:
+        return self._data[key]
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self._data)
+
+    def __len__(self) -> int:
+        return len(self._data)
+
+    def __setattr__(self, name: str, value: object) -> None:
+        raise AttributeError("Finding details are immutable")
+
+    def __deepcopy__(self, memo: dict[int, object]) -> dict[str, str]:
+        copied = deepcopy(dict(self._data), memo)
+        return copied
+
+    def __reduce__(self):
+        return (type(self), (dict(self._data),))
 
 
 class Category(str, Enum):
@@ -99,6 +130,8 @@ class Finding:
             raise ValueError("Finding rationale must not be empty")
         if self.span is not None and not isinstance(self.span, Span):
             raise TypeError("Finding span must be a Span or None")
+        if self.span is not None and self.span.start == self.span.end:
+            raise ValueError("Finding spans must be non-empty")
         if self.matched_text is not None and not isinstance(self.matched_text, str):
             raise TypeError("Finding matched_text must be a string or None")
         if self.syllable_index is not None and (
@@ -121,6 +154,7 @@ class Finding:
             for key, value in self.details.items()
         ):
             raise TypeError("details must be a mapping of strings to strings")
+        object.__setattr__(self, "details", _FrozenDetails(self.details))
         if self.status is not AnalysisStatus.SUPPORTED:
             raise ValueError("Findings represent supported occurrences; use CategoryResult for other statuses")
 
@@ -181,8 +215,31 @@ class WordAnalysis:
                 raise ValueError(
                     "Invalid-input results must have an empty normalized word and categories"
                 )
+            # Import at validation time to avoid the module dependency cycle:
+            # _input imports Span from this module.
+            from ._input import normalize_word
+
+            try:
+                normalize_word(self.original_word)
+            except ValueError:
+                pass
+            else:
+                raise ValueError("Invalid-input results must contain an invalid original_word")
         elif self.normalized_word != self.original_word.casefold():
             raise ValueError("normalized_word must be the case-folded original_word")
+        else:
+            for category in self.categories:
+                for finding in category.findings:
+                    span = finding.span
+                    if span is None:
+                        continue
+                    if span.end > len(self.original_word):
+                        raise ValueError("Finding span exceeds original_word")
+                    if (
+                        finding.matched_text is not None
+                        and self.original_word[span.start:span.end] != finding.matched_text
+                    ):
+                        raise ValueError("Finding matched_text does not match its original_word span")
         has_unresolved_categories = any(
             result.status in (AnalysisStatus.UNCERTAIN, AnalysisStatus.UNAVAILABLE)
             for result in self.categories
@@ -227,5 +284,8 @@ class AnalysisConfig:
                 raise TypeError("pronunciation_profile must be a string or None")
             if not self.pronunciation_profile.strip():
                 raise ValueError("pronunciation_profile must be a non-empty profile name")
+            object.__setattr__(
+                self, "pronunciation_profile", self.pronunciation_profile.strip()
+            )
         if not isinstance(self.include_not_found, bool):
             raise TypeError("include_not_found must be a boolean")
