@@ -13,8 +13,8 @@ persistence and student identity.
 ## Project status
 
 The package scaffold, public result model, input normalization, spelling
-candidate scanner, internal evidence/provider contracts, generic rule-based
-alignment search, one-word evidence collection, and evidence-backed
+candidate scanner, public provider contracts and evidence types, generic
+rule-based alignment search, one-word evidence collection, and evidence-backed
 consonant-digraph, inflection, closed-compound, vowel-team, consonant-blend,
 silent-letter, silent-e, CVC/CVCC, closed/open syllable, consonant-le,
 multisyllabic, r-controlled vowel, diphthong, and irregular-word detector paths,
@@ -64,6 +64,37 @@ providers = AnalysisProviders(pronunciation=MyPronunciations())
 to inherit from it. Other evidence types and provider contracts are listed in
 [`planning/17-evidence-provider-contracts.md`](planning/17-evidence-provider-contracts.md).
 No concrete provider is bundled or selected by this example.
+
+For adapters that use explicit grapheme-to-phoneme rules, the reusable
+alignment algorithm is available from `phonics_classifier.alignment`:
+
+```python
+from phonics_classifier.alignment import align_with_rules, normalize_word
+
+result = align_with_rules(normalize_word(original_word), pronunciation, rules)
+```
+
+The adapter must provide a rule inventory whose phone labels match its
+pronunciation source. The function returns all complete paths up to the
+configured cap and reports truncation; it does not select a pronunciation or
+ship default English rules.
+
+## Provisional JSON mapping
+
+Explicit versioned mapping helpers are available from
+`phonics_classifier.serialization` (also re-exported at the package root):
+
+```python
+from phonics_classifier import analysis_from_json, analysis_to_json
+
+payload = analysis_to_json(result)
+restored_result = analysis_from_json(payload)
+```
+
+The current v1 envelope is provisional and awaits host-team approval before
+use for persistence or transport. See
+[`planning/41-json-serialization-contract.md`](planning/41-json-serialization-contract.md)
+for field and compatibility rules.
 
 ## Package development setup
 

@@ -62,6 +62,11 @@ class Span:
     end: int
 
     def __post_init__(self) -> None:
+        if (
+            not isinstance(self.start, int) or isinstance(self.start, bool)
+            or not isinstance(self.end, int) or isinstance(self.end, bool)
+        ):
+            raise TypeError("Span offsets must be integers")
         if self.start < 0 or self.end < self.start:
             raise ValueError("Span must have non-negative, ordered offsets")
 
@@ -82,10 +87,40 @@ class Finding:
     details: Mapping[str, str] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
+        if not isinstance(self.category, Category):
+            raise TypeError("Finding category must use the Category enum")
+        if not isinstance(self.granularity, Granularity):
+            raise TypeError("Finding granularity must use the Granularity enum")
+        if not isinstance(self.status, AnalysisStatus):
+            raise TypeError("Finding status must use the AnalysisStatus enum")
+        if not isinstance(self.rationale, str):
+            raise TypeError("Finding rationale must be a string")
         if not self.rationale.strip():
             raise ValueError("Finding rationale must not be empty")
+        if self.span is not None and not isinstance(self.span, Span):
+            raise TypeError("Finding span must be a Span or None")
+        if self.matched_text is not None and not isinstance(self.matched_text, str):
+            raise TypeError("Finding matched_text must be a string or None")
+        if self.syllable_index is not None and (
+            not isinstance(self.syllable_index, int) or isinstance(self.syllable_index, bool)
+        ):
+            raise TypeError("syllable_index must be an integer or None")
         if self.syllable_index is not None and self.syllable_index < 0:
             raise ValueError("syllable_index must be zero-based and non-negative")
+        if (
+            self.pronunciation_variant is not None
+            and not isinstance(self.pronunciation_variant, str)
+        ):
+            raise TypeError("pronunciation_variant must be a string or None")
+        if not isinstance(self.evidence_sources, tuple) or any(
+            not isinstance(source, str) for source in self.evidence_sources
+        ):
+            raise TypeError("evidence_sources must be a tuple of strings")
+        if not isinstance(self.details, Mapping) or any(
+            not isinstance(key, str) or not isinstance(value, str)
+            for key, value in self.details.items()
+        ):
+            raise TypeError("details must be a mapping of strings to strings")
         if self.status is not AnalysisStatus.SUPPORTED:
             raise ValueError("Findings represent supported occurrences; use CategoryResult for other statuses")
 
@@ -100,6 +135,16 @@ class CategoryResult:
     explanation: str | None = None
 
     def __post_init__(self) -> None:
+        if not isinstance(self.category, Category):
+            raise TypeError("CategoryResult category must use the Category enum")
+        if not isinstance(self.status, AnalysisStatus):
+            raise TypeError("CategoryResult status must use the AnalysisStatus enum")
+        if not isinstance(self.findings, tuple) or any(
+            not isinstance(finding, Finding) for finding in self.findings
+        ):
+            raise TypeError("CategoryResult findings must be a tuple of Finding records")
+        if self.explanation is not None and not isinstance(self.explanation, str):
+            raise TypeError("CategoryResult explanation must be a string or None")
         if any(finding.category is not self.category for finding in self.findings):
             raise ValueError("All findings must match the CategoryResult category")
         if self.status is AnalysisStatus.SUPPORTED and not self.findings:
@@ -119,6 +164,33 @@ class WordAnalysis:
     diagnostics: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
+        if not isinstance(self.original_word, str) or not isinstance(self.normalized_word, str):
+            raise TypeError("WordAnalysis original and normalized words must be strings")
+        if not isinstance(self.status, WordStatus):
+            raise TypeError("WordAnalysis status must use the WordStatus enum")
+        if not isinstance(self.categories, tuple) or any(
+            not isinstance(result, CategoryResult) for result in self.categories
+        ):
+            raise TypeError("WordAnalysis categories must be a tuple of CategoryResult records")
+        if not isinstance(self.diagnostics, tuple) or any(
+            not isinstance(message, str) for message in self.diagnostics
+        ):
+            raise TypeError("WordAnalysis diagnostics must be a tuple of strings")
+        if self.status is WordStatus.INVALID_INPUT:
+            if self.normalized_word or self.categories:
+                raise ValueError(
+                    "Invalid-input results must have an empty normalized word and categories"
+                )
+        elif self.normalized_word != self.original_word.casefold():
+            raise ValueError("normalized_word must be the case-folded original_word")
+        has_unresolved_categories = any(
+            result.status in (AnalysisStatus.UNCERTAIN, AnalysisStatus.UNAVAILABLE)
+            for result in self.categories
+        )
+        if self.status is WordStatus.PARTIAL and not has_unresolved_categories:
+            raise ValueError("Partial results require at least one uncertain or unavailable category")
+        if self.status is WordStatus.ANALYZED and has_unresolved_categories:
+            raise ValueError("Analyzed results cannot contain uncertain or unavailable categories")
         category_ids = [result.category for result in self.categories]
         if len(category_ids) != len(set(category_ids)):
             raise ValueError("A WordAnalysis may contain only one CategoryResult per category")
@@ -131,11 +203,29 @@ class AssessmentAnalysis:
     words: tuple[WordAnalysis, ...]
     diagnostics: tuple[str, ...] = ()
 
+    def __post_init__(self) -> None:
+        if not isinstance(self.words, tuple) or any(
+            not isinstance(word, WordAnalysis) for word in self.words
+        ):
+            raise TypeError("AssessmentAnalysis words must be a tuple of WordAnalysis records")
+        if not isinstance(self.diagnostics, tuple) or any(
+            not isinstance(message, str) for message in self.diagnostics
+        ):
+            raise TypeError("AssessmentAnalysis diagnostics must be a tuple of strings")
+
 
 @dataclass(frozen=True, slots=True)
 class AnalysisConfig:
-    """Optional analysis settings; unset pronunciation profile means unspecified."""
+    """Core analysis settings; provider-specific options belong to adapters."""
 
     pronunciation_profile: str | None = None
     include_not_found: bool = True
-    provider_options: Mapping[str, str] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        if self.pronunciation_profile is not None:
+            if not isinstance(self.pronunciation_profile, str):
+                raise TypeError("pronunciation_profile must be a string or None")
+            if not self.pronunciation_profile.strip():
+                raise ValueError("pronunciation_profile must be a non-empty profile name")
+        if not isinstance(self.include_not_found, bool):
+            raise TypeError("include_not_found must be a boolean")

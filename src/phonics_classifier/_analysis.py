@@ -242,6 +242,10 @@ def _consonant_le_coverage(
     evidence: WordEvidence,
     findings: tuple[Finding, ...],
 ) -> EvidenceCoverage:
+    # Final consonant-le has a necessary spelling precondition. If it is
+    # absent, pronunciation evidence cannot make the category apply.
+    if len(evidence.word.text) < 3 or not evidence.word.text.endswith("le"):
+        return EvidenceCoverage.COMPLETE
     coverage = _syllable_shape_coverage(
         evidence, Category.CONSONANT_LE_SYLLABLE, findings
     )
@@ -305,6 +309,14 @@ def _compound_coverage(
 
 def _silent_e_coverage(evidence: WordEvidence, findings: tuple[Finding, ...]) -> EvidenceCoverage:
     provider_result = evidence.silent_e_patterns
+    # A silent-e pattern requires final e. A supplied candidate despite the
+    # missing spelling precondition is malformed/incomplete, not a finding.
+    if not evidence.word.text.endswith("e"):
+        return (
+            EvidenceCoverage.INCOMPLETE
+            if provider_result.items
+            else EvidenceCoverage.COMPLETE
+        )
     if provider_result.state in (EvidenceState.UNCONFIGURED, EvidenceState.FAILED):
         return EvidenceCoverage.UNAVAILABLE
     alignment_coverage = _provider_alignment_coverage(evidence)
@@ -478,6 +490,20 @@ def _invalid_word(word: str, error: Exception) -> WordAnalysis:
     )
 
 
+def _resolve_options(
+    config: AnalysisConfig | None,
+    providers: AnalysisProviders | None,
+) -> tuple[AnalysisConfig, AnalysisProviders]:
+    if config is not None and not isinstance(config, AnalysisConfig):
+        raise TypeError("config must be an AnalysisConfig or None")
+    if providers is not None and not isinstance(providers, AnalysisProviders):
+        raise TypeError("providers must be an AnalysisProviders or None")
+    return (
+        config if config is not None else AnalysisConfig(),
+        providers if providers is not None else AnalysisProviders(),
+    )
+
+
 def analyze_word(
     word: str,
     *,
@@ -493,8 +519,7 @@ def analyze_word(
 
     if not isinstance(word, str):
         raise TypeError("word must be a string")
-    selected_config = config or AnalysisConfig()
-    selected_providers = providers or AnalysisProviders()
+    selected_config, selected_providers = _resolve_options(config, providers)
     try:
         normalize_word(word)
     except ValueError as error:
@@ -583,6 +608,7 @@ def analyze_assessment(
 ) -> AssessmentAnalysis:
     """Analyze an ordered word iterable for one caller-defined assessment."""
 
+    selected_config, selected_providers = _resolve_options(config, providers)
     if isinstance(words, str):
         raise TypeError("words must be an iterable of strings, not one string")
     try:
@@ -593,7 +619,11 @@ def analyze_assessment(
     results: list[WordAnalysis] = []
     for word in iterator:
         if not isinstance(word, str):
-            results.append(_invalid_word(repr(word), TypeError("assessment item must be a string")))
+            # Do not retain an arbitrary object's repr; it may contain data
+            # unrelated to word analysis. Batch position preserves association.
+            results.append(_invalid_word("", TypeError("assessment item must be a string")))
             continue
-        results.append(analyze_word(word, config=config, providers=providers))
+        results.append(
+            analyze_word(word, config=selected_config, providers=selected_providers)
+        )
     return AssessmentAnalysis(words=tuple(results))

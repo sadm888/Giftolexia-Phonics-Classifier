@@ -37,14 +37,24 @@ class AlignmentRule:
     condition: Callable[[NormalizedWord, int, Pronunciation, int], bool] | None = None
 
     def __post_init__(self) -> None:
+        if any(not isinstance(value, str) for value in (
+            self.rule_id, self.grapheme, self.source, self.rationale,
+        )):
+            raise TypeError("Alignment rule id, grapheme, source, and rationale must be strings")
         if not self.rule_id.strip() or not self.grapheme or not self.source.strip():
             raise ValueError("Alignment rule id, grapheme, and source are required")
         if self.grapheme != self.grapheme.casefold():
             raise ValueError("Alignment rule graphemes must be case-folded")
+        if not isinstance(self.phonemes, tuple) or any(
+            not isinstance(phone, str) for phone in self.phonemes
+        ):
+            raise TypeError("Alignment rule phonemes must be a tuple of strings")
         if any(not phone for phone in self.phonemes):
             raise ValueError("Alignment rule phoneme labels must not be empty")
         if not self.rationale.strip():
             raise ValueError("Alignment rule rationale must not be empty")
+        if self.condition is not None and not callable(self.condition):
+            raise TypeError("Alignment rule condition must be callable or None")
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,6 +63,15 @@ class AlignmentSearchResult:
 
     alignments: tuple[GraphemePhonemeAlignment, ...]
     truncated: bool
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.alignments, tuple) or any(
+            not isinstance(alignment, GraphemePhonemeAlignment)
+            for alignment in self.alignments
+        ):
+            raise TypeError("alignments must be a tuple of GraphemePhonemeAlignment records")
+        if not isinstance(self.truncated, bool):
+            raise TypeError("truncated must be a boolean")
 
 
 def align_with_rules(
@@ -71,12 +90,23 @@ def align_with_rules(
     pronunciation variant passed by the caller.
     """
 
+    if not isinstance(word, NormalizedWord):
+        raise TypeError("word must be a NormalizedWord")
+    if not isinstance(pronunciation, Pronunciation):
+        raise TypeError("pronunciation must be a Pronunciation")
+    if not isinstance(max_alignments, int) or isinstance(max_alignments, bool):
+        raise TypeError("max_alignments must be an integer")
     if max_alignments < 1:
         raise ValueError("max_alignments must be at least 1")
     if pronunciation.word.casefold() != word.text:
         raise ValueError("Pronunciation word does not match normalized spelling")
 
-    rule_list = tuple(sorted(rules, key=lambda rule: (rule.grapheme, rule.phonemes, rule.rule_id)))
+    rule_items = tuple(rules)
+    if any(not isinstance(rule, AlignmentRule) for rule in rule_items):
+        raise TypeError("rules must contain only AlignmentRule records")
+    rule_list = tuple(sorted(
+        rule_items, key=lambda rule: (rule.grapheme, rule.phonemes, rule.rule_id)
+    ))
     if not rule_list:
         return AlignmentSearchResult((), False)
 

@@ -16,6 +16,11 @@ class PhonemeSpan:
     end: int
 
     def __post_init__(self) -> None:
+        if (
+            not isinstance(self.start, int) or isinstance(self.start, bool)
+            or not isinstance(self.end, int) or isinstance(self.end, bool)
+        ):
+            raise TypeError("PhonemeSpan indices must be integers")
         if self.start < 0 or self.end < self.start:
             raise ValueError("PhonemeSpan must have non-negative, ordered indices")
 
@@ -55,8 +60,16 @@ class Syllabification:
     source: str
 
     def __post_init__(self) -> None:
+        if not isinstance(self.method, SyllabificationMethod):
+            raise TypeError("Syllabification method must use SyllabificationMethod")
+        if not isinstance(self.source, str):
+            raise TypeError("Syllabification source must be a string")
         if not self.source.strip():
             raise ValueError("Syllabification source must not be empty")
+        if not isinstance(self.syllables, tuple) or any(
+            not isinstance(syllable, PhonemeSpan) for syllable in self.syllables
+        ):
+            raise TypeError("Syllabification syllables must be a tuple of PhonemeSpan records")
         if not self.syllables:
             raise ValueError("Syllabification must contain at least one syllable span")
         previous_end = 0
@@ -80,24 +93,40 @@ class Pronunciation:
     phoneme_features: tuple[frozenset[PhonemeFeature], ...] | None = None
 
     def __post_init__(self) -> None:
+        if not isinstance(self.word, str):
+            raise TypeError("Pronunciation word must be a string")
         if not self.word:
             raise ValueError("Pronunciation word must not be empty")
+        if not isinstance(self.phonemes, tuple) or any(
+            not isinstance(phone, str) for phone in self.phonemes
+        ):
+            raise TypeError("Pronunciation phonemes must be a tuple of strings")
         if not self.phonemes or any(not phone for phone in self.phonemes):
             raise ValueError("Pronunciation must contain non-empty phoneme labels")
+        if any(not isinstance(value, str) for value in (
+            self.profile, self.variant_id, self.source,
+        )):
+            raise TypeError("Pronunciation profile, variant_id, and source must be strings")
         if not self.profile.strip() or not self.variant_id.strip() or not self.source.strip():
             raise ValueError("Pronunciation profile, variant_id, and source are required")
+        if self.syllabification is not None and not isinstance(
+            self.syllabification, Syllabification
+        ):
+            raise TypeError("Pronunciation syllabification must be Syllabification or None")
+        if self.phoneme_kinds is not None and (
+            not isinstance(self.phoneme_kinds, tuple)
+            or any(not isinstance(kind, PhonemeKind) for kind in self.phoneme_kinds)
+        ):
+            raise TypeError("Phoneme kinds must be a tuple using the PhonemeKind enum")
+        if self.phoneme_features is not None and (
+            not isinstance(self.phoneme_features, tuple)
+            or any(not isinstance(features, frozenset) for features in self.phoneme_features)
+        ):
+            raise TypeError("Phoneme features must be a tuple of frozensets")
         if self.phoneme_kinds is not None and len(self.phoneme_kinds) != len(self.phonemes):
             raise ValueError("Phoneme kinds must have one entry per phoneme")
-        if self.phoneme_kinds is not None and any(
-            not isinstance(kind, PhonemeKind) for kind in self.phoneme_kinds
-        ):
-            raise ValueError("Phoneme kinds must use the PhonemeKind enum")
         if self.phoneme_features is not None and len(self.phoneme_features) != len(self.phonemes):
             raise ValueError("Phoneme features must have one entry per phoneme")
-        if self.phoneme_features is not None and any(
-            not isinstance(features, frozenset) for features in self.phoneme_features
-        ):
-            raise ValueError("Each phoneme feature entry must be a frozenset")
         if self.phoneme_features is not None and any(
             not isinstance(feature, PhonemeFeature)
             for features in self.phoneme_features
@@ -123,6 +152,12 @@ class AlignmentLink:
     source: str
 
     def __post_init__(self) -> None:
+        if not isinstance(self.grapheme_span, Span):
+            raise TypeError("Alignment grapheme_span must be a Span")
+        if self.phoneme_span is not None and not isinstance(self.phoneme_span, PhonemeSpan):
+            raise TypeError("Alignment phoneme_span must be a PhonemeSpan or None")
+        if not isinstance(self.rationale, str) or not isinstance(self.source, str):
+            raise TypeError("Alignment rationale and source must be strings")
         if self.grapheme_span.start == self.grapheme_span.end:
             raise ValueError("Alignment grapheme spans must not be empty")
         if not self.rationale.strip() or not self.source.strip():
@@ -139,8 +174,16 @@ class GraphemePhonemeAlignment:
     source: str
 
     def __post_init__(self) -> None:
+        if any(not isinstance(value, str) for value in (
+            self.word, self.pronunciation_variant, self.source,
+        )):
+            raise TypeError("Alignment word, variant, and source must be strings")
         if not self.word or not self.pronunciation_variant or not self.source:
             raise ValueError("Alignment word, variant, and source are required")
+        if not isinstance(self.links, tuple) or any(
+            not isinstance(link, AlignmentLink) for link in self.links
+        ):
+            raise TypeError("Alignment links must be a tuple of AlignmentLink records")
 
 
 @dataclass(frozen=True, slots=True)
@@ -151,6 +194,18 @@ class LexicalEntry:
     source: str
     lexical_id: str | None = None
     parts_of_speech: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.word, str) or not isinstance(self.source, str):
+            raise TypeError("Lexical entry word and source must be strings")
+        if not self.word or not self.source.strip():
+            raise ValueError("Lexical entry word and source are required")
+        if self.lexical_id is not None and not isinstance(self.lexical_id, str):
+            raise TypeError("Lexical entry lexical_id must be a string or None")
+        if not isinstance(self.parts_of_speech, tuple) or any(
+            not isinstance(part, str) for part in self.parts_of_speech
+        ):
+            raise TypeError("Lexical entry parts_of_speech must be a tuple of strings")
 
 
 @dataclass(frozen=True, slots=True)
@@ -172,6 +227,12 @@ class InflectionCandidate:
     rationale: str
 
     def __post_init__(self) -> None:
+        if any(not isinstance(value, str) for value in (
+            self.word, self.base, self.suffix, self.inflection, self.source, self.rationale,
+        )):
+            raise TypeError("Inflection candidate text fields must be strings")
+        if not isinstance(self.base_span, Span) or not isinstance(self.suffix_span, Span):
+            raise TypeError("Inflection candidate spans must use Span records")
         if not all((self.word, self.base, self.suffix, self.inflection, self.source)):
             raise ValueError("Inflection candidate fields must not be empty")
         if not self.rationale.strip():
@@ -186,6 +247,8 @@ class CompoundComponent:
     span: Span
 
     def __post_init__(self) -> None:
+        if not isinstance(self.word, str) or not isinstance(self.span, Span):
+            raise TypeError("Compound component needs a string word and Span")
         if not self.word or self.span.start == self.span.end:
             raise ValueError("Compound components need a word and non-empty span")
 
@@ -200,10 +263,18 @@ class CompoundCandidate:
     rationale: str
 
     def __post_init__(self) -> None:
+        if any(not isinstance(value, str) for value in (
+            self.word, self.source, self.rationale,
+        )):
+            raise TypeError("Compound candidate word, source, and rationale must be strings")
+        if not isinstance(self.components, tuple) or any(
+            not isinstance(component, CompoundComponent) for component in self.components
+        ):
+            raise TypeError("Compound components must be a tuple of CompoundComponent records")
         if len(self.components) < 2:
             raise ValueError("A compound must contain at least two components")
-        if not self.source or not self.rationale.strip():
-            raise ValueError("Compound source and rationale are required")
+        if not self.word or not self.source.strip() or not self.rationale.strip():
+            raise ValueError("Compound word, source, and rationale are required")
         previous_end = 0
         for component in self.components:
             if component.span.start < previous_end:
@@ -225,6 +296,14 @@ class SilentEPatternCandidate:
     rationale: str
 
     def __post_init__(self) -> None:
+        if any(not isinstance(value, str) for value in (
+            self.word, self.pronunciation_variant, self.source, self.rationale,
+        )):
+            raise TypeError("Silent-e candidate text fields must be strings")
+        if any(not isinstance(span, Span) for span in (
+            self.vowel_span, self.consonant_span, self.silent_e_span,
+        )):
+            raise TypeError("Silent-e candidate spans must use Span records")
         if not self.word or not self.pronunciation_variant or not self.source:
             raise ValueError("Silent-e candidate word, variant, and source are required")
         if not self.rationale.strip():
@@ -260,6 +339,22 @@ class PronunciationPatternCandidate:
     rule_inventory_id: str | None = None
 
     def __post_init__(self) -> None:
+        if not isinstance(self.category, Category):
+            raise TypeError("Pronunciation pattern category must use the Category enum")
+        if any(not isinstance(value, str) for value in (
+            self.word, self.pronunciation_variant, self.source, self.rationale,
+        )):
+            raise TypeError("Pronunciation pattern text fields must be strings")
+        if not isinstance(self.grapheme_span, Span) or not isinstance(
+            self.phoneme_span, PhonemeSpan
+        ):
+            raise TypeError("Pronunciation pattern spans must use Span records")
+        if self.syllable_index is not None and (
+            not isinstance(self.syllable_index, int) or isinstance(self.syllable_index, bool)
+        ):
+            raise TypeError("Pronunciation pattern syllable_index must be an integer or None")
+        if self.rule_inventory_id is not None and not isinstance(self.rule_inventory_id, str):
+            raise TypeError("rule_inventory_id must be a string or None")
         if self.category not in (
             Category.R_CONTROLLED_VOWEL, Category.DIPHTHONG, Category.IRREGULAR_WORD
         ):

@@ -2,6 +2,7 @@
 
 from ._analysis import analyze_assessment, analyze_word
 from ._input import NormalizedWord, normalize_word
+from .alignment import AlignmentRule, AlignmentSearchResult, align_with_rules
 from .providers import (
     AlignmentLink,
     AlignmentProvider,
@@ -30,6 +31,12 @@ from .providers import (
     Syllabification,
     SyllabificationMethod,
 )
+from .serialization import (
+    analysis_from_dict,
+    analysis_from_json,
+    analysis_to_dict,
+    analysis_to_json,
+)
 from .models import (
     AnalysisConfig,
     AnalysisStatus,
@@ -51,6 +58,8 @@ __all__ = [
     "AnalysisStatus",
     "AlignmentLink",
     "AlignmentProvider",
+    "AlignmentRule",
+    "AlignmentSearchResult",
     "AssessmentAnalysis",
     "Category",
     "CategoryResult",
@@ -85,5 +94,10 @@ __all__ = [
     "WordStatus",
     "analyze_assessment",
     "analyze_word",
+    "align_with_rules",
+    "analysis_from_dict",
+    "analysis_from_json",
+    "analysis_to_dict",
+    "analysis_to_json",
     "normalize_word",
 ]
